@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{titulo}}</title>
+  <meta name="description" content="{{descripcion}}">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="{{titulo}}">
+  <meta property="og:description" content="{{descripcion}}">
+  <meta property="og:image" content="https://tizalab.cl/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{{raiz}}img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{raiz}}fuentes/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{raiz}}estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="nav" id="arriba">
+    <div class="contenedor nav__in">
+      <a class="logo" href="{{inicio}}" aria-label="TizaLab, inicio">
+        {{logo}}
+        <span>TizaLab</span>
+      </a>
+      <input type="checkbox" id="menuAbrir" class="nav__chk" aria-label="Menú de secciones">
+      <label for="menuAbrir" class="nav__btn" aria-hidden="true">{{i:menu}}{{i:x}}</label>
+      <nav class="nav__menu" aria-label="Secciones">
+        <a href="{{raiz}}#productos">Productos</a>
+        <a href="{{raiz}}tecnologia/"{{actual:tecnologia}}>Tecnología</a>
+        <a href="{{raiz}}#laboratorio">Laboratorio</a>
+        <a href="{{raiz}}preguntas/"{{actual:preguntas}}>Preguntas</a>
+        <a href="{{raiz}}#nosotros">Nosotros</a>
+        <a class="btn btn--negro btn--chico" href="{{raiz}}#contacto">Agenda una demo</a>
+      </nav>
+    </div>
+  </header>
+

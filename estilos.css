@@ -478,3 +478,70 @@ p { margin: 0; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js .aparece { opacity: 1; transform: none; }
 }
+
+/* ---------- Páginas interiores ---------- */
+.cabeza h1 { font-size: clamp(34px, 5vw, 58px); letter-spacing: -.045em; line-height: 1.04; }
+.seccion--pagina { padding-top: 96px; }
+.seccion--pagina-clara { padding-top: 96px; padding-bottom: 96px; }
+.seccion--sin-arriba { padding-top: 0; }
+.seccion--oscura .cabeza__texto { color: #a1a1aa; }
+.cabeza__bajada--clara { color: var(--gris); }
+.cabeza__bajada a, .banda a:not(.btn) { color: inherit; text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.cabeza__bajada--clara a, .banda p a { color: var(--tinta); }
+.nav__menu a[aria-current="page"] { color: var(--tinta); background: var(--fondo-3); }
+
+.btn--blanco { background: #fafafa; color: #0a0a0a; }
+.btn--blanco:hover { background: #e4e4e7; }
+
+.temas-fila { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.temas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.temas a {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid #27272a; color: #d4d4d8; font: 500 13px/1 var(--sans); letter-spacing: -.01em;
+  transition: border-color .15s, color .15s, background-color .15s;
+}
+.temas a:hover { border-color: #52525b; color: #fafafa; background: rgba(255, 255, 255, .04); }
+.temas .ic { width: 15px; height: 15px; color: #71717a; }
+
+.enlace-flecha { display: inline-flex; align-items: center; gap: 6px; margin-top: 24px; font-size: 15px; font-weight: 500; color: var(--tinta); }
+.enlace-flecha .ic { width: 16px; height: 16px; transition: transform .15s; }
+.enlace-flecha:hover .ic { transform: translateX(3px); }
+
+/* Ficha técnica */
+.ficha { margin: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; border-bottom: 1px solid var(--linea); }
+.ficha > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-top: 1px solid var(--linea); }
+.ficha dt { font: 500 12px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gris-2); padding-top: 2px; }
+.ficha dd { margin: 0; font-size: 15px; color: var(--tinta-2); line-height: 1.6; }
+
+/* Banda de cierre */
+.banda {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+  padding: 40px; border: 1px solid var(--linea); border-radius: var(--radio-g);
+  background: radial-gradient(500px 240px at 0% 100%, rgba(10, 143, 99, .07), transparent 70%), var(--fondo-2);
+}
+.banda h2 { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -.035em; }
+.banda p { margin-top: 8px; color: var(--gris); max-width: 36em; }
+
+/* Página de preguntas */
+.faq-pagina { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 64px; align-items: start; }
+.faq-indice { position: sticky; top: 96px; display: grid; gap: 2px; border-left: 1px solid var(--linea); }
+.faq-indice a { padding: 8px 0 8px 16px; margin-left: -1px; border-left: 1px solid transparent; color: var(--gris); font-size: 14.5px; transition: color .15s, border-color .15s; }
+.faq-indice a:hover { color: var(--tinta); border-left-color: var(--tinta); }
+.faq-grupo + .faq-grupo { margin-top: 56px; }
+.faq-grupo h2 { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--gris-2); margin-bottom: 4px; }
+
+@media (max-width: 1024px) {
+  .ficha { grid-template-columns: 1fr; }
+  .faq-pagina { grid-template-columns: 1fr; gap: 32px; }
+  .faq-indice { position: static; display: flex; flex-wrap: wrap; gap: 8px; border-left: 0; }
+  .faq-indice a { padding: 8px 12px; margin: 0; border: 1px solid var(--linea); border-radius: 999px; font-size: 13.5px; }
+  .faq-indice a:hover { border-color: var(--tinta); }
+}
+@media (max-width: 720px) {
+  .seccion--pagina, .seccion--pagina-clara { padding-top: 56px; }
+  .seccion--pagina-clara { padding-bottom: 64px; }
+  .temas-fila { flex-direction: column; align-items: stretch; }
+  .temas-fila .btn { width: 100%; }
+  .ficha > div { grid-template-columns: 1fr; gap: 4px; }
+  .banda { padding: 24px 20px; flex-direction: column; align-items: stretch; }
+}

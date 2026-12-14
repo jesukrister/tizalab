@@ -1,0 +1,324 @@
+  <main id="contenido">
+    <!-- ============ Portada ============ -->
+    <section class="hero">
+      <div class="hero__fondo" aria-hidden="true"></div>
+      <div class="contenedor hero__in">
+        <a class="pildora" href="#colegio"><span class="pildora__punto"></span>Nuevo: TizaLab Colegio, intranet + app + web {{i:arrow-right}}</a>
+        <h1>Tecnología para colegios, <span class="gris">hecha desde la sala de clases.</span></h1>
+        <p class="hero__bajada">Corrige pruebas con una foto, conecta a las familias y ordena el trabajo del colegio en un solo lugar. Simple para los profes, claro para los directivos.</p>
+        <div class="acciones acciones--centro">
+          <a class="btn btn--negro" href="#contacto">Agenda una demo</a>
+          <a class="btn btn--borde" href="#productos">Ver productos {{i:arrow-right}}</a>
+        </div>
+      </div>
+      <div class="contenedor hero__visual">
+        <div class="ventana ventana--hero">
+          <div class="ventana__barra"><i></i><i></i><i></i><span>Intranet docente · Colegio Demostración</span></div>
+          <img src="img/intranet.webp" alt="Intranet docente de TizaLab Colegio: los cursos de una profesora con sus asignaturas" width="1600" height="1054">
+        </div>
+        <div class="celular celular--hero">
+          <img src="img/cy-corregir.webp" alt="CorrigeYa en el celular: escanear hojas y ver las notas del curso" width="560" height="1014">
+        </div>
+      </div>
+      <div class="contenedor">
+        <ul class="sellos">
+          <li>{{i:smartphone}}Celular primero</li>
+          <li>{{i:database}}Datos separados por colegio</li>
+          <li>{{i:history}}Copias automáticas cada noche</li>
+          <li>{{i:map-pin}}Hecho en Iquique</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Productos ============ -->
+    <section class="seccion" id="productos">
+      <div class="contenedor">
+        <div class="cabeza">
+          <p class="etiqueta">Productos</p>
+          <h2>Dos productos que se conectan. <span class="gris">Más tiempo para enseñar.</span></h2>
+        </div>
+
+        <!-- CorrigeYa -->
+        <article class="producto" id="corrigeya">
+          <div class="producto__texto">
+            <div class="producto__nombre">
+              <img src="img/corrigeya-icono.png" alt="" width="40" height="40">
+              <div><h3>CorrigeYa</h3><span class="estado"><i></i>Disponible</span></div>
+            </div>
+            <p class="producto__desc">La profe imprime la hoja de respuestas, la fotografía con el celular y la nota aparece al instante. Sin máquinas lectoras ni planillas a mano.</p>
+            <ul class="lista">
+              <li>{{i:printer}}<span>Hojas de respuesta listas, con el nombre de cada estudiante</span></li>
+              <li>{{i:camera}}<span>Corrección con la cámara, una hoja tras otra</span></li>
+              <li>{{i:chart-column}}<span>Análisis por pregunta y por objetivo de aprendizaje</span></li>
+              <li>{{i:book-open}}<span>Libro de notas por curso, con escala para estudiantes PIE</span></li>
+              <li>{{i:cloud-upload}}<span>Todo en la nube, para seguir en otro equipo</span></li>
+            </ul>
+            <div class="acciones">
+              <a class="btn btn--negro" href="https://corrigeya.cl" target="_blank" rel="noopener">Abrir CorrigeYa {{i:arrow-up-right}}</a>
+              <a class="btn btn--borde" href="#contacto" data-asunto="CorrigeYa para mi colegio">Planes para colegios</a>
+            </div>
+          </div>
+          <div class="producto__visual">
+            <div class="ventana">
+              <div class="ventana__barra"><i></i><i></i><i></i><span>corrigeya.cl</span></div>
+              <img src="img/cy-escritorio.webp" alt="CorrigeYa en el computador: notas, aprobación y respuestas de cada estudiante" width="1600" height="1000" loading="lazy">
+            </div>
+          </div>
+        </article>
+
+        <div class="bento">
+          <figure class="tarjeta tarjeta--img">
+            <figcaption><h4>Corrige con la cámara</h4><p>Pasa las hojas una tras otra y se leen solas, también desde un PDF de la fotocopiadora.</p></figcaption>
+            <div class="recorte"><img src="img/cy-corregir.webp" alt="Pantalla de escaneo de CorrigeYa" width="560" height="1014" loading="lazy"></div>
+          </figure>
+          <figure class="tarjeta tarjeta--img">
+            <figcaption><h4>Qué preguntas costaron</h4><p>El porcentaje de acierto de cada pregunta, para saber qué reforzar en la próxima clase.</p></figcaption>
+            <div class="recorte"><img src="img/cy-analisis.webp" alt="Análisis por pregunta en CorrigeYa" width="560" height="1014" loading="lazy"></div>
+          </figure>
+          <figure class="tarjeta tarjeta--img">
+            <figcaption><h4>Informes para UTP</h4><p>Gráficos de notas y de logro por pregunta, listos para imprimir o guardar en PDF.</p></figcaption>
+            <div class="recorte"><img src="img/cy-informe.webp" alt="Informe de una prueba para UTP en CorrigeYa" width="560" height="1014" loading="lazy"></div>
+          </figure>
+        </div>
+
+        <!-- TizaLab Colegio -->
+        <article class="producto producto--colegio" id="colegio">
+          <div class="producto__cabeza">
+            <div class="producto__nombre">
+              <span class="icono-cuadro">{{i:school}}</span>
+              <div><h3>TizaLab Colegio</h3><span class="estado"><i></i>Disponible para colegios</span></div>
+            </div>
+            <p class="producto__desc">Intranet docente, app para familias y directivos, y página web. Lo que hoy anda repartido entre planillas, cuadernos y grupos de mensajería, en un solo lugar con el logo y los colores del colegio.</p>
+          </div>
+
+          <div class="pestanas" role="tablist" aria-label="Partes de TizaLab Colegio">
+            <button role="tab" id="t-intranet" aria-controls="p-intranet" aria-selected="true">{{i:layout-dashboard}}Intranet docente</button>
+            <button role="tab" id="t-admin" aria-controls="p-admin" aria-selected="false" tabindex="-1">{{i:clipboard-list}}Administración</button>
+            <button role="tab" id="t-familias" aria-controls="p-familias" aria-selected="false" tabindex="-1">{{i:smartphone}}App para familias</button>
+            <button role="tab" id="t-directivos" aria-controls="p-directivos" aria-selected="false" tabindex="-1">{{i:chart-bar}}Directivos</button>
+          </div>
+
+          <div class="panel" role="tabpanel" id="p-intranet" aria-labelledby="t-intranet">
+            <div class="panel__texto">
+              <h4>Todo el curso en una pantalla</h4>
+              <ul class="lista lista--check">
+                <li>{{i:check}}<span>Notas de proceso y de producto, también desde Excel</span></li>
+                <li>{{i:check}}<span>Anotaciones según el reglamento del colegio</span></li>
+                <li>{{i:check}}<span>Estudiantes PIE, PACI y con apoyo</span></li>
+                <li>{{i:check}}<span>Orden de la sala, entrevistas y agenda de pruebas</span></li>
+              </ul>
+            </div>
+            <div class="ventana"><div class="ventana__barra"><i></i><i></i><i></i><span>Intranet docente</span></div><img src="img/intranet-notas.webp" alt="Notas de un curso en la intranet docente" width="1600" height="1054" loading="lazy"></div>
+          </div>
+          <div class="panel" role="tabpanel" id="p-admin" aria-labelledby="t-admin">
+            <div class="panel__texto">
+              <h4>El colegio, configurado paso a paso</h4>
+              <ul class="lista lista--check">
+                <li>{{i:check}}<span>Datos, logo y color del colegio</span></li>
+                <li>{{i:check}}<span>Estudiantes y profesores cargados desde Excel</span></li>
+                <li>{{i:check}}<span>Invitaciones por correo a cada profe</span></li>
+                <li>{{i:check}}<span>Reglamento, respaldo completo y registro de cambios</span></li>
+              </ul>
+            </div>
+            <div class="ventana"><div class="ventana__barra"><i></i><i></i><i></i><span>Administración del colegio</span></div><img src="img/admin.webp" alt="Panel de administración del colegio con los pasos para dejar lista la intranet" width="1600" height="1054" loading="lazy"></div>
+          </div>
+          <div class="panel panel--celular" role="tabpanel" id="p-familias" aria-labelledby="t-familias">
+            <div class="panel__texto">
+              <h4>Las familias, al día</h4>
+              <ul class="lista lista--check">
+                <li>{{i:check}}<span>Entran con el RUT y un código, sin contraseñas que olvidar</span></li>
+                <li>{{i:check}}<span>Notas, agenda del curso y avisos del colegio</span></li>
+                <li>{{i:check}}<span>Avisos al celular sin costo, nunca con la nota en el aviso</span></li>
+                <li>{{i:check}}<span>Se instala desde el navegador, sin tienda de apps</span></li>
+              </ul>
+            </div>
+            <div class="celulares">
+              <div class="celular"><img src="img/app-familias.webp" alt="App para familias: inicio con avisos y últimas notas" width="520" height="1125" loading="lazy"></div>
+              <div class="celular"><img src="img/app-notas.webp" alt="App para familias: notas por asignatura" width="520" height="1125" loading="lazy"></div>
+            </div>
+          </div>
+          <div class="panel panel--celular" role="tabpanel" id="p-directivos" aria-labelledby="t-directivos">
+            <div class="panel__texto">
+              <h4>El colegio completo, de un vistazo</h4>
+              <ul class="lista lista--check">
+                <li>{{i:check}}<span>Resumen de cada curso: promedios y estudiantes con notas bajo 4,0</span></li>
+                <li>{{i:check}}<span>Asignaturas sin notas a tiempo</span></li>
+                <li>{{i:check}}<span>Avisos a todo el colegio o a un curso</span></li>
+                <li>{{i:check}}<span>Faltas graves avisadas por correo</span></li>
+              </ul>
+            </div>
+            <div class="celulares">
+              <div class="celular"><img src="img/app-directivos.webp" alt="Vista de directivos: resumen de los cursos del colegio" width="520" height="1125" loading="lazy"></div>
+            </div>
+          </div>
+
+          <div class="mini">
+            <div class="mini__item">{{i:globe}}<div><h4>Página web del colegio</h4><p>Noticias, admisión y contacto, conectada con los avisos de la app.</p></div></div>
+            <div class="mini__item">{{i:bell}}<div><h4>Recordatorios solos</h4><p>Notas nuevas (entre 8:00 y 21:00), la prueba de mañana y los avisos del colegio.</p></div></div>
+            <div class="mini__item">{{i:file-spreadsheet}}<div><h4>Desde sus planillas</h4><p>Cursos, estudiantes y profes se cargan desde los Excel que el colegio ya tiene.</p></div></div>
+          </div>
+          <div class="acciones"><a class="btn btn--negro" href="#contacto" data-asunto="Demo de TizaLab Colegio">Pide una demo para tu colegio</a></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ Tecnología (adelanto) ============ -->
+    <section class="seccion seccion--oscura" id="tecnologia">
+      <div class="contenedor">
+        <div class="cabeza cabeza--fila cabeza--oscura">
+          <div>
+            <p class="etiqueta">Bajo el capó</p>
+            <h2>Simple por fuera. <span class="gris">Ingeniería seria por dentro.</span></h2>
+          </div>
+          <p class="cabeza__texto">Dónde viven los datos, cómo se protegen y cómo se prueba cada cambio antes de llegar a la sala.</p>
+        </div>
+
+        <ul class="cifras">
+          <li><b>1:1</b><span>Un servidor y una base de datos por colegio</span></li>
+          <li><b>30 días</b><span>para volver la base de datos a cualquier minuto</span></li>
+          <li><b>247</b><span>pruebas automáticas en CorrigeYa</span></li>
+          <li><b>0</b><span>dependencias externas en el servidor</span></li>
+        </ul>
+
+        <div class="temas-fila">
+          <ul class="temas" aria-label="Temas de la página de tecnología">
+            <li><a href="tecnologia/#arquitectura">{{i:server}}Arquitectura</a></li>
+            <li><a href="tecnologia/#lector">{{i:scan-line}}Lectura de hojas</a></li>
+            <li><a href="tecnologia/#avisos">{{i:bell}}Notificaciones</a></li>
+            <li><a href="tecnologia/#contrasenas">{{i:fingerprint}}Contraseñas</a></li>
+            <li><a href="tecnologia/#respaldos">{{i:history}}Respaldos</a></li>
+            <li><a href="tecnologia/#pruebas">{{i:circle-check-big}}Pruebas</a></li>
+            <li><a href="tecnologia/#ficha">{{i:layers}}Ficha técnica</a></li>
+          </ul>
+          <a class="btn btn--blanco" href="tecnologia/">Ver cómo está hecho {{i:arrow-right}}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Laboratorio ============ -->
+    <section class="seccion seccion--gris" id="laboratorio">
+      <div class="contenedor">
+        <div class="cabeza cabeza--fila">
+          <div>
+            <p class="etiqueta">Laboratorio</p>
+            <h2>Lo que estamos construyendo.</h2>
+          </div>
+          <p class="cabeza__texto">Ideas que nacen de lo que vemos en las salas. Si alguna le sirve a tu colegio, cuéntanos: los primeros colegios las prueban antes y nos ayudan a darles forma.</p>
+        </div>
+        <div class="rejilla-3">
+          <article class="idea">{{i:user-check}}<span class="chip">En diseño</span><h4>Asistencia con alerta temprana</h4><p>Pasar lista en segundos y saber a tiempo qué estudiantes están faltando seguido, para actuar antes del abandono.</p><a href="#contacto" data-asunto="Me interesa: asistencia con alerta temprana">Me interesa {{i:arrow-right}}</a></article>
+          <article class="idea">{{i:target}}<span class="chip">En diseño</span><h4>Ensayos por objetivo de aprendizaje</h4><p>Ensayos listos para imprimir, corregidos con CorrigeYa, con el resultado de cada curso por objetivo.</p><a href="#contacto" data-asunto="Me interesa: ensayos por objetivo">Me interesa {{i:arrow-right}}</a></article>
+          <article class="idea">{{i:heart-handshake}}<span class="chip">En diseño</span><h4>Convivencia escolar al día</h4><p>Cada caso con su protocolo, sus plazos y quién lo sigue. Todo ordenado y con respaldo si lo piden.</p><a href="#contacto" data-asunto="Me interesa: convivencia escolar">Me interesa {{i:arrow-right}}</a></article>
+          <article class="idea">{{i:book-open-text}}<span class="chip">Idea</span><h4>Fluidez lectora en un toque</h4><p>Tomar la lectura en voz alta con el celular, contar palabras por minuto y ver cómo avanza cada niño.</p><a href="#contacto" data-asunto="Me interesa: fluidez lectora">Me interesa {{i:arrow-right}}</a></article>
+          <article class="idea">{{i:door-open}}<span class="chip">Idea</span><h4>Retiro seguro en portería</h4><p>Quién puede retirar a cada estudiante, con su foto, y un aviso al apoderado cuando sale del colegio.</p><a href="#contacto" data-asunto="Me interesa: retiro seguro">Me interesa {{i:arrow-right}}</a></article>
+          <article class="idea">{{i:tv-minimal}}<span class="chip">Idea</span><h4>Pantalla informativa</h4><p>La tele del hall muestra avisos, horarios y logros, y se actualiza sola desde la intranet.</p><a href="#contacto" data-asunto="Me interesa: pantalla informativa">Me interesa {{i:arrow-right}}</a></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Cómo trabajamos ============ -->
+    <section class="seccion" id="como">
+      <div class="contenedor">
+        <div class="cabeza">
+          <p class="etiqueta">Cómo trabajamos</p>
+          <h2>De la primera reunión a usarlo en la sala.</h2>
+        </div>
+        <ol class="pasos">
+          <li><span class="pasos__n">01</span><h4>Demo de 30 minutos</h4><p>En el colegio o en línea, con el equipo directivo. Vemos qué necesitan y qué no.</p></li>
+          <li><span class="pasos__n">02</span><h4>Instalación</h4><p>Cargamos cursos, estudiantes y profes desde sus planillas, con el logo y los colores del colegio.</p></li>
+          <li><span class="pasos__n">03</span><h4>Acompañamiento</h4><p>Capacitación corta para los profes y ajustes durante las primeras semanas.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ Nosotros ============ -->
+    <section class="seccion seccion--borde" id="nosotros">
+      <div class="contenedor nosotros">
+        <div>
+          <p class="etiqueta">Nosotros</p>
+          <h2>Un laboratorio de tecnología educativa en el norte de Chile.</h2>
+        </div>
+        <div class="nosotros__texto">
+          <p>TizaLab nace en Iquique. CorrigeYa partió en una sala de clases, para dejar de corregir pruebas a mano los fines de semana, y hoy cualquier docente puede usarlo en corrigeya.cl.</p>
+          <p>Seguimos creando herramientas así: simples, útiles y pensadas para colegios reales, también para los que tienen menos recursos.</p>
+          <ul class="principios">
+            <li><b>Hecho por profes.</b> Lo usamos en la sala antes de ofrecerlo.</li>
+            <li><b>Simple de verdad.</b> Letra clara, pocos botones y pensado para el celular.</li>
+            <li><b>Cerca.</b> Respondemos por correo y conocemos los colegios del norte.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Preguntas (adelanto) ============ -->
+    <section class="seccion seccion--borde" id="preguntas">
+      <div class="contenedor faq">
+        <div class="faq__cabeza">
+          <p class="etiqueta">Preguntas frecuentes</p>
+          <h2>Lo que suelen preguntarnos.</h2>
+          <p>Las más comunes, aquí. Datos, seguridad, familias y CorrigeYa, en la <a href="preguntas/">página de preguntas</a>.</p>
+        </div>
+        <div>
+          <div class="faq__lista">
+            <details>
+              <summary>¿Hay que instalar algo en el colegio?</summary>
+              <p>No. Todo funciona en el navegador, en los equipos que el colegio ya tiene, y no hay servidores locales que mantener. La app de las familias se instala desde el navegador con el logo del colegio, sin pasar por una tienda de apps.</p>
+            </details>
+            <details>
+              <summary>¿Dónde quedan los datos?</summary>
+              <p>En Cloudflare: cada colegio con su propio servidor (Worker) y su propia base de datos (D1). Los servidores están fuera de Chile, y así lo dicen el contrato y el encargo de tratamiento de datos. No guardamos diagnósticos ni datos de salud.</p>
+            </details>
+            <details>
+              <summary>¿Podemos llevarnos nuestros datos?</summary>
+              <p>Sí, cuando quieran. En Administración › Respaldo se descarga un archivo JSON con todos los datos del colegio.</p>
+            </details>
+            <details>
+              <summary>¿CorrigeYa sube las fotos de las pruebas?</summary>
+              <p>No para corregirlas: la lectura de cada hoja ocurre en el mismo equipo y los resultados quedan guardados ahí. Solo si el profe entra con su cuenta, sus pruebas y hojas se guardan en la nube para seguir en otro equipo.</p>
+            </details>
+          </div>
+          <a class="enlace-flecha" href="preguntas/">Ver todas las preguntas {{i:arrow-right}}</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Contacto ============ -->
+    <section class="seccion" id="contacto">
+      <div class="contenedor">
+        <div class="contacto">
+          <div class="contacto__texto">
+            <p class="etiqueta">Contacto</p>
+            <h2>¿Lo vemos en tu colegio?</h2>
+            <p>Escríbenos y te mostramos TizaLab Colegio y CorrigeYa en una reunión corta, sin compromiso.</p>
+            <ul class="datos">
+              <li>{{i:mail}}<a href="mailto:contacto@tizalab.cl">contacto@tizalab.cl</a></li>
+              <li>{{i:map-pin}}Iquique, Región de Tarapacá</li>
+            </ul>
+          </div>
+          <form class="form" id="formContacto">
+            <div class="form__fila">
+              <label>Nombre<input name="nombre" autocomplete="name" required></label>
+              <label>Cargo<input name="cargo" placeholder="Dirección, UTP, docente…"></label>
+            </div>
+            <label>Colegio y comuna<input name="colegio" required></label>
+            <label>¿Qué te interesa?
+              <select name="asunto" id="asunto">
+                <option>Demo de TizaLab Colegio</option>
+                <option>CorrigeYa para mi colegio</option>
+                <option>Me interesa: asistencia con alerta temprana</option>
+                <option>Me interesa: ensayos por objetivo</option>
+                <option>Me interesa: convivencia escolar</option>
+                <option>Me interesa: fluidez lectora</option>
+                <option>Me interesa: retiro seguro</option>
+                <option>Me interesa: pantalla informativa</option>
+                <option>Otra cosa</option>
+              </select>
+            </label>
+            <label><span>Mensaje <span class="opcional">(opcional)</span></span><textarea name="mensaje" rows="3"></textarea></label>
+            <button class="btn btn--negro" type="submit">Escribir el correo {{i:arrow-right}}</button>
+            <p class="form__nota">Se abre tu correo con el mensaje listo. No guardamos tus datos en este sitio.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>

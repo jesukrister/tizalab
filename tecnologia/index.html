@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tecnología · TizaLab</title>
+  <meta name="description" content="Cómo están hechos CorrigeYa y TizaLab Colegio: un servidor y una base de datos por colegio, lector de hojas propio, respaldos con restauración a cualquier minuto y pruebas antes de cada publicación.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="Tecnología · TizaLab">
+  <meta property="og:description" content="Cómo están hechos CorrigeYa y TizaLab Colegio: un servidor y una base de datos por colegio, lector de hojas propio, respaldos con restauración a cualquier minuto y pruebas antes de cada publicación.">
+  <meta property="og:image" content="https://tizalab.cl/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fuentes/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="nav" id="arriba">
+    <div class="contenedor nav__in">
+      <a class="logo" href="../" aria-label="TizaLab, inicio">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0a0a"/><rect x="7.5" y="13.5" width="17" height="5" rx="2.5" transform="rotate(-38 16 16)" fill="#fff"/><circle cx="24" cy="24" r="2.4" fill="#2fd08f"/></svg>
+        <span>TizaLab</span>
+      </a>
+      <input type="checkbox" id="menuAbrir" class="nav__chk" aria-label="Menú de secciones">
+      <label for="menuAbrir" class="nav__btn" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></label>
+      <nav class="nav__menu" aria-label="Secciones">
+        <a href="../#productos">Productos</a>
+        <a href="../tecnologia/" aria-current="page">Tecnología</a>
+        <a href="../#laboratorio">Laboratorio</a>
+        <a href="../preguntas/">Preguntas</a>
+        <a href="../#nosotros">Nosotros</a>
+        <a class="btn btn--negro btn--chico" href="../#contacto">Agenda una demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="seccion seccion--oscura seccion--pagina" id="tecnologia">
+      <div class="contenedor">
+        <div class="cabeza">
+          <p class="etiqueta">Bajo el capó</p>
+          <h1>Simple por fuera. <span class="gris">Ingeniería seria por dentro.</span></h1>
+          <p class="cabeza__bajada">Lo que no se ve también está cuidado: dónde viven los datos, cómo se protegen y cómo se prueba cada cambio antes de llegar a la sala.</p>
+        </div>
+
+        <ul class="cifras">
+          <li><b>1:1</b><span>Un servidor y una base de datos por colegio</span></li>
+          <li><b>30 días</b><span>para volver la base de datos a cualquier minuto</span></li>
+          <li><b>247</b><span>pruebas automáticas en CorrigeYa</span></li>
+          <li><b>0</b><span>dependencias externas en el servidor</span></li>
+        </ul>
+
+        <div class="ingenieria">
+          <article class="ing ing--ancha" id="arquitectura">
+            <div class="ing__texto">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></svg>
+              <h3>Un colegio, un servidor.</h3>
+              <p>Cada colegio corre en su propio Worker de Cloudflare, con su propia base de datos D1. No hay una base compartida: los datos de un colegio no pueden mezclarse con los de otro. Una sola base de código se publica en todos a la vez.</p>
+            </div>
+            <div class="arq" aria-hidden="true">
+              <div class="arq__fuente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15" /><circle cx="18" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="M18 9a9 9 0 0 1-9 9" /></svg>main · una base de código</div>
+              <svg class="arq__lineas" viewBox="0 0 300 36" preserveAspectRatio="none"><path d="M150 0V18M50 18H250M50 18V36M150 18V36M250 18V36" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>
+              <div class="arq__colegios">
+                <div class="arq__col"><span class="arq__dom">colegio-a</span><span class="arq__caja">Worker</span><span class="arq__caja arq__caja--db"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></svg>D1</span></div>
+                <div class="arq__col"><span class="arq__dom">colegio-b</span><span class="arq__caja">Worker</span><span class="arq__caja arq__caja--db"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></svg>D1</span></div>
+                <div class="arq__col"><span class="arq__dom">colegio-c</span><span class="arq__caja">Worker</span><span class="arq__caja arq__caja--db"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5V19A9 3 0 0 0 21 19V5" /><path d="M3 12A9 3 0 0 0 21 12" /></svg>D1</span></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="ing" id="lector">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></svg>
+            <h3>Visión por computador propia.</h3>
+            <p>CorrigeYa lee las hojas con un motor de reconocimiento de marcas escrito desde cero. Corre en el mismo equipo del profe: la foto se procesa ahí.</p>
+            <ol class="tuberia">
+              <li>Escala de grises</li>
+              <li>Umbral adaptativo</li>
+              <li>Marcas de las esquinas</li>
+              <li>Homografía en 4 rotaciones</li>
+              <li>Corrección de iluminación</li>
+              <li>Lectura de cada burbuja</li>
+            </ol>
+          </article>
+
+          <article class="ing" id="avisos">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
+            <h3>Avisos que no cuentan nada.</h3>
+            <p>Web Push firmado con VAPID (ECDSA P-256). El servicio de notificaciones del navegador recibe un aviso vacío y el celular pide el texto directo al servidor del colegio. La nota nunca viaja en el aviso.</p>
+          </article>
+
+          <article class="ing" id="contrasenas">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /><path d="M14 13.12c0 2.38 0 6.38-1 8.88" /><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /><path d="M2 12a10 10 0 0 1 18-6" /><path d="M2 16h.01" /><path d="M21.8 16c.2-2 .131-5.354 0-6" /><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /><path d="M8.65 22c.21-.66.45-1.32.57-2" /><path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></svg>
+            <h3>Contraseñas que no viajan.</h3>
+            <p>En CorrigeYa la app envía solo una huella PBKDF2 y el servidor la vuelve a derivar con sal. En la intranet: PBKDF2-SHA256 con sal, sesiones firmadas con HMAC, códigos de un solo uso y límite de intentos.</p>
+          </article>
+
+          <article class="ing" id="respaldos">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M12 7v5l4 2" /></svg>
+            <h3>Viaje en el tiempo.</h3>
+            <p>Copia de cada registro antes de cambiarlo, respaldo completo cada noche y restauración de la base a cualquier minuto de los últimos 30 días.</p>
+            <div class="tiempo" aria-hidden="true"><div class="tiempo__barra"><i></i></div><div class="tiempo__eje"><span>−30 días</span><span>ahora</span></div></div>
+          </article>
+
+          <article class="ing ing--ancha" id="pruebas">
+            <div class="ing__texto">
+              <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.801 10A10 10 0 1 1 17 3.335" /><path d="m9 11 3 3L22 4" /></svg>
+              <h3>Nada se publica sin pasar las pruebas.</h3>
+              <p>Cada cambio corre pruebas de punta a punta con un colegio inventado: servidor, notificaciones y navegador. Si una falla, no se publica nada. Si pasan, se actualizan todos los colegios y se revisa que cada uno responda. Y cada mañana, otra revisión automática.</p>
+              <ul class="flujo" aria-label="Flujo de publicación">
+                <li>git push</li><li>pruebas</li><li>publicación</li><li>verificación</li>
+              </ul>
+            </div>
+            <div class="terminal" aria-label="Resultado de las pruebas de CorrigeYa">
+              <div class="terminal__barra"><i></i><i></i><i></i><span>corrigeya · npm test</span></div>
+<pre><span class="t-p">$</span> npm test
+<span class="t-g"># tests 247</span>
+<span class="t-v"># pass  247</span>
+<span class="t-g"># fail  0</span></pre>
+            </div>
+          </article>
+
+          <article class="ing" id="encabezados">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
+            <h3>Sin código de terceros.</h3>
+            <p>Política de seguridad estricta: solo se ejecuta el código del propio colegio. Sin rastreadores ni publicidad.</p>
+<pre class="codigo"><b>Content-Security-Policy:</b>
+  default-src 'self';
+  script-src 'self';
+  object-src 'none'
+<b>Strict-Transport-Security:</b>
+  max-age=31536000
+<b>X-Frame-Options:</b> DENY</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion" id="ficha">
+      <div class="contenedor">
+        <div class="cabeza cabeza--fila">
+          <div>
+            <p class="etiqueta">Ficha técnica</p>
+            <h2>Con qué está hecho.</h2>
+          </div>
+          <p class="cabeza__texto">Herramientas probadas y pocas piezas. Menos dependencias significa menos cosas que se pueden romper o quedar sin soporte.</p>
+        </div>
+        <dl class="ficha">
+          <div><dt>Servidor</dt><dd>Cloudflare Workers en JavaScript, uno por colegio, sin dependencias externas.</dd></div>
+          <div><dt>Base de datos</dt><dd>Cloudflare D1 (SQLite), una por colegio, con consultas preparadas.</dd></div>
+          <div><dt>Interfaz</dt><dd>HTML, CSS y JavaScript sin frameworks. Se instala como app desde el navegador (PWA).</dd></div>
+          <div><dt>Notificaciones</dt><dd>Web Push firmado con VAPID (ECDSA P-256), con avisos sin contenido.</dd></div>
+          <div><dt>Correo</dt><dd>Google Apps Script. Si el colegio tiene Google Workspace, los correos salen con su nombre.</dd></div>
+          <div><dt>Planillas</dt><dd>Los Excel de cursos, estudiantes y notas se leen en el navegador con SheetJS.</dd></div>
+          <div><dt>Lectura de hojas</dt><dd>Motor propio de reconocimiento de marcas en JavaScript. Corre en el equipo y el mismo código se prueba en Node.</dd></div>
+          <div><dt>App de Android</dt><dd>CorrigeYa usa Capacitor: el mismo código de la web, empaquetado como app.</dd></div>
+          <div><dt>Respaldos</dt><dd>Copia de cada registro antes de cambiarlo (4 meses), respaldo completo cada noche a las 3:00 (30 días) y restauración a cualquier minuto con Time Travel de D1 (30 días).</dd></div>
+          <div><dt>Seguridad</dt><dd>CSP estricta, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy no-referrer y Permissions-Policy. Contraseñas con PBKDF2 y sesiones firmadas con HMAC.</dd></div>
+          <div><dt>Pruebas</dt><dd>247 pruebas con el ejecutor de pruebas de Node en CorrigeYa. En la intranet, pruebas de punta a punta del servidor, la app y las notificaciones, y del navegador con Playwright.</dd></div>
+          <div><dt>Publicación</dt><dd>GitHub Actions: pruebas, publicación en todos los colegios y verificación de cada uno. Revisión automática de estado cada mañana.</dd></div>
+          <div><dt>Privacidad</dt><dd>Sin diagnósticos ni datos de salud. Sin publicidad ni rastreadores. CorrigeYa respeta «No rastrear» y Global Privacy Control.</dd></div>
+          <div><dt>Accesibilidad</dt><dd>Tamaño de letra ajustable en la intranet y en CorrigeYa, y diseño pensado primero para el celular.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="seccion seccion--sin-arriba">
+      <div class="contenedor">
+        <div class="banda">
+          <div>
+            <h2>¿Quieres revisar algo en detalle?</h2>
+            <p>Escríbenos con tu pregunta, por técnica que sea. También puedes ver las <a href="../preguntas/">preguntas frecuentes</a>.</p>
+          </div>
+          <div class="acciones">
+            <a class="btn btn--negro" href="../#contacto">Escríbenos <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            <a class="btn btn--borde" href="../preguntas/">Preguntas frecuentes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__in">
+      <div class="pie__marca">
+        <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0a0a"/><rect x="7.5" y="13.5" width="17" height="5" rx="2.5" transform="rotate(-38 16 16)" fill="#fff"/><circle cx="24" cy="24" r="2.4" fill="#2fd08f"/></svg><span>TizaLab</span></a>
+        <p>Tecnología para colegios, hecha desde la sala de clases.</p>
+      </div>
+      <div class="pie__cols">
+        <div><h5>Productos</h5><a href="https://corrigeya.cl" target="_blank" rel="noopener">CorrigeYa</a><a href="../#colegio">TizaLab Colegio</a><a href="../#laboratorio">Laboratorio</a></div>
+        <div><h5>Empresa</h5><a href="../#nosotros">Nosotros</a><a href="../tecnologia/">Tecnología</a><a href="../preguntas/">Preguntas frecuentes</a><a href="../#contacto">Contacto</a></div>
+      </div>
+    </div>
+    <div class="contenedor pie__base"><span>© <span id="anio">2026</span> TizaLab SpA</span><span>Iquique, Chile</span></div>
+  </footer>
+  <script src="../sitio.js"></script>
+</body>
+</html>

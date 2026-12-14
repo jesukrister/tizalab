@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preguntas frecuentes · TizaLab</title>
+  <meta name="description" content="Respuestas sobre instalación, datos y seguridad, acceso de profes y familias, y CorrigeYa.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CL">
+  <meta property="og:title" content="Preguntas frecuentes · TizaLab">
+  <meta property="og:description" content="Respuestas sobre instalación, datos y seguridad, acceso de profes y familias, y CorrigeYa.">
+  <meta property="og:image" content="https://tizalab.cl/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fuentes/geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../estilos.css">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Ir al contenido</a>
+
+  <header class="nav" id="arriba">
+    <div class="contenedor nav__in">
+      <a class="logo" href="../" aria-label="TizaLab, inicio">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0a0a"/><rect x="7.5" y="13.5" width="17" height="5" rx="2.5" transform="rotate(-38 16 16)" fill="#fff"/><circle cx="24" cy="24" r="2.4" fill="#2fd08f"/></svg>
+        <span>TizaLab</span>
+      </a>
+      <input type="checkbox" id="menuAbrir" class="nav__chk" aria-label="Menú de secciones">
+      <label for="menuAbrir" class="nav__btn" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="6" y2="6" /><line x1="4" x2="20" y1="18" y2="18" /></svg><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></label>
+      <nav class="nav__menu" aria-label="Secciones">
+        <a href="../#productos">Productos</a>
+        <a href="../tecnologia/">Tecnología</a>
+        <a href="../#laboratorio">Laboratorio</a>
+        <a href="../preguntas/" aria-current="page">Preguntas</a>
+        <a href="../#nosotros">Nosotros</a>
+        <a class="btn btn--negro btn--chico" href="../#contacto">Agenda una demo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="seccion seccion--pagina-clara">
+      <div class="contenedor">
+        <div class="cabeza">
+          <p class="etiqueta">Preguntas frecuentes</p>
+          <h1>Lo que suelen preguntarnos.</h1>
+          <p class="cabeza__bajada cabeza__bajada--clara">Sobre cómo se instala, dónde quedan los datos, cómo entran profes y familias, y cómo funciona CorrigeYa. ¿Falta la tuya? <a href="../#contacto">Escríbenos</a>.</p>
+        </div>
+
+        <div class="faq-pagina">
+          <nav class="faq-indice" aria-label="Temas">
+            <a href="#empezar">Para empezar</a>
+            <a href="#datos">Datos y seguridad</a>
+            <a href="#personas">Profes y familias</a>
+            <a href="#corrigeya">CorrigeYa</a>
+          </nav>
+
+          <div class="faq-grupos">
+            <section class="faq-grupo" id="empezar" aria-labelledby="g-empezar">
+              <h2 id="g-empezar">Para empezar</h2>
+              <div class="faq__lista">
+                <details>
+                  <summary>¿Hay que instalar algo en el colegio?</summary>
+                  <p>No. Todo funciona en el navegador, en los equipos que el colegio ya tiene, y no hay servidores locales que mantener. La app de las familias se instala desde el navegador con el logo del colegio, sin pasar por una tienda de apps.</p>
+                </details>
+                <details>
+                  <summary>¿Funciona con la red y los equipos que ya tenemos?</summary>
+                  <p>Sí. Basta un navegador actualizado en computador, tablet o celular, y conexión HTTPS al dominio del colegio. No usa puertos especiales, plugins ni programas aparte.</p>
+                </details>
+                <details>
+                  <summary>¿Podemos usar solo una parte?</summary>
+                  <p>Sí. Hay un plan solo con la intranet y otro con intranet y app para familias. Además, la administración del colegio decide qué módulos quedan encendidos.</p>
+                </details>
+                <details>
+                  <summary>¿Cómo se actualiza? ¿Y si algo falla?</summary>
+                  <p>Se actualiza solo, sin que el colegio haga nada. Cada cambio pasa primero por pruebas automáticas y, si una falla, no se publica. Además, cada mañana una revisión automática confirma que cada colegio responde.</p>
+                </details>
+              </div>
+            </section>
+
+            <section class="faq-grupo" id="datos" aria-labelledby="g-datos">
+              <h2 id="g-datos">Datos y seguridad</h2>
+              <div class="faq__lista">
+                <details>
+                  <summary>¿Dónde quedan los datos?</summary>
+                  <p>En Cloudflare: cada colegio con su propio servidor (Worker) y su propia base de datos (D1). Los servidores están fuera de Chile, y así lo dicen el contrato y el encargo de tratamiento de datos.</p>
+                </details>
+                <details>
+                  <summary>¿Qué datos de los estudiantes se guardan?</summary>
+                  <p>Los necesarios para el trabajo del colegio: RUT, nombre y curso, notas, anotaciones, el tipo de apoyo (PIE, PACI o evaluación diferenciada) y las entrevistas. No se guardan diagnósticos ni datos de salud.</p>
+                </details>
+                <details>
+                  <summary>¿Qué pasa si alguien borra o cambia una nota por error?</summary>
+                  <p>Antes de cada cambio se guarda una copia, que se recupera desde la misma intranet durante 4 meses. Además hay un respaldo completo cada noche, y la base de datos se puede volver a cualquier minuto de los últimos 30 días.</p>
+                </details>
+                <details>
+                  <summary>¿Podemos llevarnos nuestros datos?</summary>
+                  <p>Sí, cuando quieran. En Administración › Respaldo se descarga un archivo JSON con todos los datos del colegio. Si el colegio deja el servicio, el contrato fija en cuántos días se borran.</p>
+                </details>
+                <details>
+                  <summary>¿Y si el servicio se suspende?</summary>
+                  <p>Profes, familias y directivos ven un aviso, pero la administración del colegio puede seguir entrando para descargar su respaldo completo. Suspender no borra los datos.</p>
+                </details>
+              </div>
+            </section>
+
+            <section class="faq-grupo" id="personas" aria-labelledby="g-personas">
+              <h2 id="g-personas">Profes y familias</h2>
+              <div class="faq__lista">
+                <details>
+                  <summary>¿Cómo entran los profesores?</summary>
+                  <p>Cada profe recibe una invitación por correo para crear su acceso y después entra con su correo y contraseña. En su propio equipo puede usar un PIN para entrar más rápido.</p>
+                </details>
+                <details>
+                  <summary>¿Cómo entran las familias y qué pueden ver?</summary>
+                  <p>Con el RUT del estudiante y un código impreso de 8 caracteres. Ven solo a sus estudiantes: notas, agenda del curso y avisos del colegio. Las faltas graves aparecen solo si el colegio lo activa.</p>
+                </details>
+                <details>
+                  <summary>¿Las notificaciones tienen costo?</summary>
+                  <p>No. Usan Web Push, el servicio de notificaciones de los propios navegadores. En iPhone necesitan iOS 16.4 o más nuevo y agregar la app a la pantalla de inicio.</p>
+                </details>
+              </div>
+            </section>
+
+            <section class="faq-grupo" id="corrigeya" aria-labelledby="g-corrigeya">
+              <h2 id="g-corrigeya">CorrigeYa</h2>
+              <div class="faq__lista">
+                <details>
+                  <summary>¿Se necesita una máquina lectora u hojas especiales?</summary>
+                  <p>No. Las hojas de respuesta se imprimen en cualquier impresora, en papel normal, y se leen con la cámara del celular o desde un PDF de la fotocopiadora.</p>
+                </details>
+                <details>
+                  <summary>¿CorrigeYa sube las fotos de las pruebas?</summary>
+                  <p>No para corregirlas: la lectura de cada hoja ocurre en el mismo equipo y los resultados quedan guardados ahí. Solo si el profe entra con su cuenta, sus pruebas y hojas se guardan en la nube para seguir en otro equipo. Si el navegador tiene activado «No rastrear», tampoco envía estadísticas de uso.</p>
+                </details>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--sin-arriba">
+      <div class="contenedor">
+        <div class="banda">
+          <div>
+            <h2>¿No encontraste tu pregunta?</h2>
+            <p>Escríbenos y te respondemos con detalle. Si es técnica, mira también <a href="../tecnologia/">cómo está hecho</a>.</p>
+          </div>
+          <div class="acciones">
+            <a class="btn btn--negro" href="../#contacto">Escríbenos <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            <a class="btn btn--borde" href="../tecnologia/">Tecnología</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor pie__in">
+      <div class="pie__marca">
+        <a class="logo" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0a0a0a"/><rect x="7.5" y="13.5" width="17" height="5" rx="2.5" transform="rotate(-38 16 16)" fill="#fff"/><circle cx="24" cy="24" r="2.4" fill="#2fd08f"/></svg><span>TizaLab</span></a>
+        <p>Tecnología para colegios, hecha desde la sala de clases.</p>
+      </div>
+      <div class="pie__cols">
+        <div><h5>Productos</h5><a href="https://corrigeya.cl" target="_blank" rel="noopener">CorrigeYa</a><a href="../#colegio">TizaLab Colegio</a><a href="../#laboratorio">Laboratorio</a></div>
+        <div><h5>Empresa</h5><a href="../#nosotros">Nosotros</a><a href="../tecnologia/">Tecnología</a><a href="../preguntas/">Preguntas frecuentes</a><a href="../#contacto">Contacto</a></div>
+      </div>
+    </div>
+    <div class="contenedor pie__base"><span>© <span id="anio">2026</span> TizaLab SpA</span><span>Iquique, Chile</span></div>
+  </footer>
+  <script src="../sitio.js"></script>
+</body>
+</html>
