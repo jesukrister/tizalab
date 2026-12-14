@@ -80,7 +80,7 @@
   }
 
   // Aparecer suave al bajar
-  var bloques = document.querySelectorAll('.cabeza, .producto, .tarjeta, .punto, .idea, .pasos li, .nosotros > *, .contacto');
+  var bloques = document.querySelectorAll('.cabeza, .producto, .tarjeta, .cifras, .ing, .idea, .pasos li, .nosotros > *, .faq > *, .contacto');
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (entradas) {
       entradas.forEach(function (en) {
