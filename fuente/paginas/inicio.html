@@ -173,12 +173,7 @@
           <p class="cabeza__texto">Dónde viven los datos, cómo se protegen y cómo se prueba cada cambio antes de llegar a la sala.</p>
         </div>
 
-        <ul class="cifras">
-          <li><b>1:1</b><span>Un servidor y una base de datos por colegio</span></li>
-          <li><b>30 días</b><span>para volver la base de datos a cualquier minuto</span></li>
-          <li><b>247</b><span>pruebas automáticas en CorrigeYa</span></li>
-          <li><b>0</b><span>dependencias externas en el servidor</span></li>
-        </ul>
+        {{cifras}}
 
         <div class="temas-fila">
           <ul class="temas" aria-label="Temas de la página de tecnología">
@@ -206,12 +201,7 @@
           <p class="cabeza__texto">Ideas que nacen de lo que vemos en las salas. Si alguna le sirve a tu colegio, cuéntanos: los primeros colegios las prueban antes y nos ayudan a darles forma.</p>
         </div>
         <div class="rejilla-3">
-          <article class="idea">{{i:user-check}}<span class="chip">En diseño</span><h4>Asistencia con alerta temprana</h4><p>Pasar lista en segundos y saber a tiempo qué estudiantes están faltando seguido, para actuar antes del abandono.</p><a href="#contacto" data-asunto="Me interesa: asistencia con alerta temprana">Me interesa {{i:arrow-right}}</a></article>
-          <article class="idea">{{i:target}}<span class="chip">En diseño</span><h4>Ensayos por objetivo de aprendizaje</h4><p>Ensayos listos para imprimir, corregidos con CorrigeYa, con el resultado de cada curso por objetivo.</p><a href="#contacto" data-asunto="Me interesa: ensayos por objetivo">Me interesa {{i:arrow-right}}</a></article>
-          <article class="idea">{{i:heart-handshake}}<span class="chip">En diseño</span><h4>Convivencia escolar al día</h4><p>Cada caso con su protocolo, sus plazos y quién lo sigue. Todo ordenado y con respaldo si lo piden.</p><a href="#contacto" data-asunto="Me interesa: convivencia escolar">Me interesa {{i:arrow-right}}</a></article>
-          <article class="idea">{{i:book-open-text}}<span class="chip">Idea</span><h4>Fluidez lectora en un toque</h4><p>Tomar la lectura en voz alta con el celular, contar palabras por minuto y ver cómo avanza cada niño.</p><a href="#contacto" data-asunto="Me interesa: fluidez lectora">Me interesa {{i:arrow-right}}</a></article>
-          <article class="idea">{{i:door-open}}<span class="chip">Idea</span><h4>Retiro seguro en portería</h4><p>Quién puede retirar a cada estudiante, con su foto, y un aviso al apoderado cuando sale del colegio.</p><a href="#contacto" data-asunto="Me interesa: retiro seguro">Me interesa {{i:arrow-right}}</a></article>
-          <article class="idea">{{i:tv-minimal}}<span class="chip">Idea</span><h4>Pantalla informativa</h4><p>La tele del hall muestra avisos, horarios y logros, y se actualiza sola desde la intranet.</p><a href="#contacto" data-asunto="Me interesa: pantalla informativa">Me interesa {{i:arrow-right}}</a></article>
+          {{laboratorio}}
         </div>
       </div>
     </section>
@@ -260,22 +250,7 @@
         </div>
         <div>
           <div class="faq__lista">
-            <details>
-              <summary>¿Hay que instalar algo en el colegio?</summary>
-              <p>No. Todo funciona en el navegador, en los equipos que el colegio ya tiene, y no hay servidores locales que mantener. La app de las familias se instala desde el navegador con el logo del colegio, sin pasar por una tienda de apps.</p>
-            </details>
-            <details>
-              <summary>¿Dónde quedan los datos?</summary>
-              <p>En Cloudflare: cada colegio con su propio servidor (Worker) y su propia base de datos (D1). Los servidores están fuera de Chile, y así lo dicen el contrato y el encargo de tratamiento de datos. No guardamos diagnósticos ni datos de salud.</p>
-            </details>
-            <details>
-              <summary>¿Podemos llevarnos nuestros datos?</summary>
-              <p>Sí, cuando quieran. En Administración › Respaldo se descarga un archivo JSON con todos los datos del colegio.</p>
-            </details>
-            <details>
-              <summary>¿CorrigeYa sube las fotos de las pruebas?</summary>
-              <p>No para corregirlas: la lectura de cada hoja ocurre en el mismo equipo y los resultados quedan guardados ahí. Solo si el profe entra con su cuenta, sus pruebas y hojas se guardan en la nube para seguir en otro equipo.</p>
-            </details>
+            {{preguntas:portada}}
           </div>
           <a class="enlace-flecha" href="preguntas/">Ver todas las preguntas {{i:arrow-right}}</a>
         </div>
@@ -300,23 +275,23 @@
               <label>Nombre<input name="nombre" autocomplete="name" required></label>
               <label>Cargo<input name="cargo" placeholder="Dirección, UTP, docente…"></label>
             </div>
+            <div class="form__fila">
+              <label>Correo<input name="correo" type="email" autocomplete="email" required></label>
+              <label><span>Teléfono <span class="opcional">(opcional)</span></span><input name="telefono" type="tel" autocomplete="tel"></label>
+            </div>
             <label>Colegio y comuna<input name="colegio" required></label>
             <label>¿Qué te interesa?
               <select name="asunto" id="asunto">
                 <option>Demo de TizaLab Colegio</option>
                 <option>CorrigeYa para mi colegio</option>
-                <option>Me interesa: asistencia con alerta temprana</option>
-                <option>Me interesa: ensayos por objetivo</option>
-                <option>Me interesa: convivencia escolar</option>
-                <option>Me interesa: fluidez lectora</option>
-                <option>Me interesa: retiro seguro</option>
-                <option>Me interesa: pantalla informativa</option>
+                {{asuntos}}
                 <option>Otra cosa</option>
               </select>
             </label>
             <label><span>Mensaje <span class="opcional">(opcional)</span></span><textarea name="mensaje" rows="3"></textarea></label>
-            <button class="btn btn--negro" type="submit">Escribir el correo {{i:arrow-right}}</button>
-            <p class="form__nota">Se abre tu correo con el mensaje listo. No guardamos tus datos en este sitio.</p>
+            <input class="form__trampa" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <button class="btn btn--negro" type="submit">{{form:boton}} {{i:arrow-right}}</button>
+            <p class="form__nota" id="formNota" role="status">{{form:nota}}</p>
           </form>
         </div>
       </div>

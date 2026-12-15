@@ -1,0 +1,150 @@
+{
+  "cifras": [
+    {
+      "valor": "1:1",
+      "texto": "Un servidor y una base de datos por colegio"
+    },
+    {
+      "valor": "30 días",
+      "texto": "para volver la base de datos a cualquier minuto"
+    },
+    {
+      "valor": "247",
+      "texto": "pruebas automáticas en CorrigeYa"
+    },
+    {
+      "valor": "0",
+      "texto": "dependencias externas en el servidor"
+    }
+  ],
+  "laboratorio": [
+    {
+      "id": "asistencia",
+      "icono": "user-check",
+      "estado": "En diseño",
+      "titulo": "Asistencia con alerta temprana",
+      "texto": "Pasar lista en segundos y saber a tiempo qué estudiantes están faltando seguido, para actuar antes del abandono."
+    },
+    {
+      "id": "ensayos",
+      "icono": "target",
+      "estado": "En diseño",
+      "titulo": "Ensayos por objetivo de aprendizaje",
+      "texto": "Ensayos listos para imprimir, corregidos con CorrigeYa, con el resultado de cada curso por objetivo."
+    },
+    {
+      "id": "convivencia",
+      "icono": "heart-handshake",
+      "estado": "En diseño",
+      "titulo": "Convivencia escolar al día",
+      "texto": "Cada caso con su protocolo, sus plazos y quién lo sigue. Todo ordenado y con respaldo si lo piden."
+    },
+    {
+      "id": "fluidez",
+      "icono": "book-open-text",
+      "estado": "Idea",
+      "titulo": "Fluidez lectora en un toque",
+      "texto": "Tomar la lectura en voz alta con el celular, contar palabras por minuto y ver cómo avanza cada niño."
+    },
+    {
+      "id": "retiro",
+      "icono": "door-open",
+      "estado": "Idea",
+      "titulo": "Retiro seguro en portería",
+      "texto": "Quién puede retirar a cada estudiante, con su foto, y un aviso al apoderado cuando sale del colegio."
+    },
+    {
+      "id": "pantalla",
+      "icono": "tv-minimal",
+      "estado": "Idea",
+      "titulo": "Pantalla informativa",
+      "texto": "La tele del hall muestra avisos, horarios y logros, y se actualiza sola desde la intranet."
+    }
+  ],
+  "preguntas": [
+    {
+      "id": "empezar",
+      "titulo": "Para empezar",
+      "items": [
+        {
+          "pregunta": "¿Hay que instalar algo en el colegio?",
+          "respuesta": "No. Todo funciona en el navegador, en los equipos que el colegio ya tiene, y no hay servidores locales que mantener. La app de las familias se instala desde el navegador con el logo del colegio, sin pasar por una tienda de apps.",
+          "portada": true
+        },
+        {
+          "pregunta": "¿Funciona con la red y los equipos que ya tenemos?",
+          "respuesta": "Sí. Basta un navegador actualizado en computador, tablet o celular, y conexión HTTPS al dominio del colegio. No usa puertos especiales, plugins ni programas aparte."
+        },
+        {
+          "pregunta": "¿Podemos usar solo una parte?",
+          "respuesta": "Sí. Hay un plan solo con la intranet y otro con intranet y app para familias. Además, la administración del colegio decide qué módulos quedan encendidos."
+        },
+        {
+          "pregunta": "¿Cómo se actualiza? ¿Y si algo falla?",
+          "respuesta": "Se actualiza solo, sin que el colegio haga nada. Cada cambio pasa primero por pruebas automáticas y, si una falla, no se publica. Además, cada mañana una revisión automática confirma que cada colegio responde."
+        }
+      ]
+    },
+    {
+      "id": "datos",
+      "titulo": "Datos y seguridad",
+      "items": [
+        {
+          "pregunta": "¿Dónde quedan los datos?",
+          "respuesta": "En Cloudflare: cada colegio con su propio servidor (Worker) y su propia base de datos (D1). Los servidores están fuera de Chile, y así lo dicen el contrato y el encargo de tratamiento de datos.",
+          "portada": true
+        },
+        {
+          "pregunta": "¿Qué datos de los estudiantes se guardan?",
+          "respuesta": "Los necesarios para el trabajo del colegio: RUT, nombre y curso, notas, anotaciones, el tipo de apoyo (PIE, PACI o evaluación diferenciada) y las entrevistas. No se guardan diagnósticos ni datos de salud."
+        },
+        {
+          "pregunta": "¿Qué pasa si alguien borra o cambia una nota por error?",
+          "respuesta": "Antes de cada cambio se guarda una copia, que se recupera desde la misma intranet durante 4 meses. Además hay un respaldo completo cada noche, y la base de datos se puede volver a cualquier minuto de los últimos 30 días."
+        },
+        {
+          "pregunta": "¿Podemos llevarnos nuestros datos?",
+          "respuesta": "Sí, cuando quieran. En Administración › Respaldo se descarga un archivo JSON con todos los datos del colegio. Si el colegio deja el servicio, el contrato fija en cuántos días se borran.",
+          "portada": true
+        },
+        {
+          "pregunta": "¿Y si el servicio se suspende?",
+          "respuesta": "Profes, familias y directivos ven un aviso, pero la administración del colegio puede seguir entrando para descargar su respaldo completo. Suspender no borra los datos."
+        }
+      ]
+    },
+    {
+      "id": "personas",
+      "titulo": "Profes y familias",
+      "items": [
+        {
+          "pregunta": "¿Cómo entran los profesores?",
+          "respuesta": "Cada profe recibe una invitación por correo para crear su acceso y después entra con su correo y contraseña. En su propio equipo puede usar un PIN para entrar más rápido."
+        },
+        {
+          "pregunta": "¿Cómo entran las familias y qué pueden ver?",
+          "respuesta": "Con el RUT del estudiante y un código impreso de 8 caracteres. Ven solo a sus estudiantes: notas, agenda del curso y avisos del colegio. Las faltas graves aparecen solo si el colegio lo activa."
+        },
+        {
+          "pregunta": "¿Las notificaciones tienen costo?",
+          "respuesta": "No. Usan Web Push, el servicio de notificaciones de los propios navegadores. En iPhone necesitan iOS 16.4 o más nuevo y agregar la app a la pantalla de inicio."
+        }
+      ]
+    },
+    {
+      "id": "corrigeya",
+      "titulo": "CorrigeYa",
+      "items": [
+        {
+          "pregunta": "¿Se necesita una máquina lectora u hojas especiales?",
+          "respuesta": "No. Las hojas de respuesta se imprimen en cualquier impresora, en papel normal, y se leen con la cámara del celular o desde un PDF de la fotocopiadora."
+        },
+        {
+          "pregunta": "¿CorrigeYa sube las fotos de las pruebas?",
+          "respuesta": "No para corregirlas: la lectura de cada hoja ocurre en el mismo equipo y los resultados quedan guardados ahí. Solo si el profe entra con su cuenta, sus pruebas y hojas se guardan en la nube para seguir en otro equipo. Si el navegador tiene activado «No rastrear», tampoco envía estadísticas de uso.",
+          "portada": true
+        }
+      ]
+    }
+  ]
+}

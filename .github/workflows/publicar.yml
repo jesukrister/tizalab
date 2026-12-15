@@ -1,0 +1,61 @@
+# Publica el sitio en GitHub Pages cada vez que cambia main, también cuando el
+# panel /admin guarda contenido nuevo (fuente/contenido.json).
+# Requiere: Settings › Pages › Build and deployment › Source: «GitHub Actions».
+name: Publicar sitio
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publicar-sitio
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.desplegar.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pruebas del servidor y de las reglas del contenido
+        run: node --test servidor/pruebas.test.mjs
+
+      - name: Armar las páginas
+        run: python3 fuente/armar.py
+
+      - name: Guardar en el repositorio las páginas armadas
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Armar páginas con el contenido nuevo"
+            git push || echo "Otro cambio llegó antes; el sitio igual se publica con este contenido."
+          fi
+
+      - name: Juntar los archivos del sitio
+        run: |
+          mkdir _sitio
+          cp -r index.html estilos.css sitio.js robots.txt .nojekyll img fuentes tecnologia preguntas admin _sitio/
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sitio
+
+      - id: desplegar
+        uses: actions/deploy-pages@v4

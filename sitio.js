@@ -5,6 +5,27 @@
   var doc = document.documentElement;
   doc.classList.add('js');
 
+  // Servidor de TizaLab (Worker). Sin dirección, el sitio funciona igual: el formulario abre el correo.
+  var metaApi = document.querySelector('meta[name="tizalab-api"]');
+  var API = metaApi ? metaApi.getAttribute('content') : '';
+  // Sin seguimiento si el navegador lo pide (No rastrear o Global Privacy Control)
+  var privado = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  function avisar(ruta, datos) {
+    if (!API || privado) return;
+    var cuerpo = JSON.stringify(datos);
+    try {
+      // text/plain evita la consulta previa (CORS) y sendBeacon sobrevive al cambio de página
+      if (navigator.sendBeacon && navigator.sendBeacon(API + ruta, new Blob([cuerpo], { type: 'text/plain' }))) return;
+      fetch(API + ruta, { method: 'POST', body: cuerpo, keepalive: true, mode: 'cors' }).catch(function () {});
+    } catch (err) { /* contar visitas nunca debe romper la página */ }
+  }
+  if (API && !/^(localhost|127\.)/.test(location.hostname) || API && /[?&]contar=1/.test(location.search)) {
+    var origen = '';
+    try { if (document.referrer) origen = new URL(document.referrer).hostname; } catch (err) { origen = ''; }
+    if (origen === location.hostname) origen = '';
+    avisar('/api/visita', { r: location.pathname, d: origen });
+  }
+
   var anio = document.getElementById('anio');
   if (anio) anio.textContent = String(new Date().getFullYear());
 
@@ -51,6 +72,8 @@
   var asunto = document.getElementById('asunto');
   document.querySelectorAll('[data-asunto]').forEach(function (a) {
     a.addEventListener('click', function () {
+      var idea = a.getAttribute('data-idea');
+      if (idea) avisar('/api/interes', { idea: idea });
       if (!asunto) return;
       var valor = a.getAttribute('data-asunto');
       for (var k = 0; k < asunto.options.length; k++) {
@@ -59,23 +82,58 @@
     });
   });
 
-  // El formulario arma un correo listo para enviar (no guarda datos en ningún servidor)
+  // Formulario de contacto: se guarda en el servidor de TizaLab; si no hay servidor
+  // o falla, se abre el correo de la persona con el mensaje listo.
   var form = document.getElementById('formContacto');
   if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var d = new FormData(form);
+    var abierto = Date.now();
+    var nota = document.getElementById('formNota');
+    var boton = form.querySelector('button[type="submit"]');
+    var avisoNota = function (texto, tipo) {
+      if (!nota) return;
+      nota.textContent = texto;
+      nota.className = 'form__nota' + (tipo ? ' form__nota--' + tipo : '');
+    };
+    var porCorreo = function (d) {
       var texto = (d.get('mensaje') || '').toString().trim();
       var cuerpo = [
         'Hola, equipo TizaLab:', '',
         texto || 'Me gustaría conversar sobre ' + d.get('asunto') + '.', '',
         'Nombre: ' + d.get('nombre'),
         'Cargo: ' + (d.get('cargo') || '-'),
-        'Colegio y comuna: ' + d.get('colegio')
+        'Colegio y comuna: ' + d.get('colegio'),
+        'Teléfono: ' + (d.get('telefono') || '-')
       ].join('\n');
       location.href = 'mailto:' + CORREO +
         '?subject=' + encodeURIComponent(d.get('asunto') + ' · ' + d.get('colegio')) +
         '&body=' + encodeURIComponent(cuerpo);
+    };
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = new FormData(form);
+      if (!API) { porCorreo(d); return; }
+      var datos = { t: Date.now() - abierto };
+      ['nombre', 'cargo', 'correo', 'telefono', 'colegio', 'asunto', 'mensaje', 'web'].forEach(function (k) {
+        datos[k] = (d.get(k) || '').toString().trim();
+      });
+      if (boton) boton.disabled = true;
+      avisoNota('Enviando…', '');
+      fetch(API + '/api/contacto', { method: 'POST', body: JSON.stringify(datos), mode: 'cors' })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (res.ok) {
+            form.reset();
+            abierto = Date.now();
+            avisoNota('¡Gracias! Recibimos tu mensaje y te escribimos a la brevedad.', 'ok');
+          } else {
+            avisoNota(res.j.error || 'No pudimos enviar el mensaje. Escríbenos a ' + CORREO + '.', 'error');
+          }
+        })
+        .catch(function () {
+          avisoNota('No pudimos conectar con el servidor. Abrimos tu correo con el mensaje listo.', 'error');
+          porCorreo(d);
+        })
+        .then(function () { if (boton) boton.disabled = false; });
     });
   }
 

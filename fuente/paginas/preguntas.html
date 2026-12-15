@@ -9,92 +9,11 @@
 
         <div class="faq-pagina">
           <nav class="faq-indice" aria-label="Temas">
-            <a href="#empezar">Para empezar</a>
-            <a href="#datos">Datos y seguridad</a>
-            <a href="#personas">Profes y familias</a>
-            <a href="#corrigeya">CorrigeYa</a>
+            {{preguntas:indice}}
           </nav>
 
           <div class="faq-grupos">
-            <section class="faq-grupo" id="empezar" aria-labelledby="g-empezar">
-              <h2 id="g-empezar">Para empezar</h2>
-              <div class="faq__lista">
-                <details>
-                  <summary>¿Hay que instalar algo en el colegio?</summary>
-                  <p>No. Todo funciona en el navegador, en los equipos que el colegio ya tiene, y no hay servidores locales que mantener. La app de las familias se instala desde el navegador con el logo del colegio, sin pasar por una tienda de apps.</p>
-                </details>
-                <details>
-                  <summary>¿Funciona con la red y los equipos que ya tenemos?</summary>
-                  <p>Sí. Basta un navegador actualizado en computador, tablet o celular, y conexión HTTPS al dominio del colegio. No usa puertos especiales, plugins ni programas aparte.</p>
-                </details>
-                <details>
-                  <summary>¿Podemos usar solo una parte?</summary>
-                  <p>Sí. Hay un plan solo con la intranet y otro con intranet y app para familias. Además, la administración del colegio decide qué módulos quedan encendidos.</p>
-                </details>
-                <details>
-                  <summary>¿Cómo se actualiza? ¿Y si algo falla?</summary>
-                  <p>Se actualiza solo, sin que el colegio haga nada. Cada cambio pasa primero por pruebas automáticas y, si una falla, no se publica. Además, cada mañana una revisión automática confirma que cada colegio responde.</p>
-                </details>
-              </div>
-            </section>
-
-            <section class="faq-grupo" id="datos" aria-labelledby="g-datos">
-              <h2 id="g-datos">Datos y seguridad</h2>
-              <div class="faq__lista">
-                <details>
-                  <summary>¿Dónde quedan los datos?</summary>
-                  <p>En Cloudflare: cada colegio con su propio servidor (Worker) y su propia base de datos (D1). Los servidores están fuera de Chile, y así lo dicen el contrato y el encargo de tratamiento de datos.</p>
-                </details>
-                <details>
-                  <summary>¿Qué datos de los estudiantes se guardan?</summary>
-                  <p>Los necesarios para el trabajo del colegio: RUT, nombre y curso, notas, anotaciones, el tipo de apoyo (PIE, PACI o evaluación diferenciada) y las entrevistas. No se guardan diagnósticos ni datos de salud.</p>
-                </details>
-                <details>
-                  <summary>¿Qué pasa si alguien borra o cambia una nota por error?</summary>
-                  <p>Antes de cada cambio se guarda una copia, que se recupera desde la misma intranet durante 4 meses. Además hay un respaldo completo cada noche, y la base de datos se puede volver a cualquier minuto de los últimos 30 días.</p>
-                </details>
-                <details>
-                  <summary>¿Podemos llevarnos nuestros datos?</summary>
-                  <p>Sí, cuando quieran. En Administración › Respaldo se descarga un archivo JSON con todos los datos del colegio. Si el colegio deja el servicio, el contrato fija en cuántos días se borran.</p>
-                </details>
-                <details>
-                  <summary>¿Y si el servicio se suspende?</summary>
-                  <p>Profes, familias y directivos ven un aviso, pero la administración del colegio puede seguir entrando para descargar su respaldo completo. Suspender no borra los datos.</p>
-                </details>
-              </div>
-            </section>
-
-            <section class="faq-grupo" id="personas" aria-labelledby="g-personas">
-              <h2 id="g-personas">Profes y familias</h2>
-              <div class="faq__lista">
-                <details>
-                  <summary>¿Cómo entran los profesores?</summary>
-                  <p>Cada profe recibe una invitación por correo para crear su acceso y después entra con su correo y contraseña. En su propio equipo puede usar un PIN para entrar más rápido.</p>
-                </details>
-                <details>
-                  <summary>¿Cómo entran las familias y qué pueden ver?</summary>
-                  <p>Con el RUT del estudiante y un código impreso de 8 caracteres. Ven solo a sus estudiantes: notas, agenda del curso y avisos del colegio. Las faltas graves aparecen solo si el colegio lo activa.</p>
-                </details>
-                <details>
-                  <summary>¿Las notificaciones tienen costo?</summary>
-                  <p>No. Usan Web Push, el servicio de notificaciones de los propios navegadores. En iPhone necesitan iOS 16.4 o más nuevo y agregar la app a la pantalla de inicio.</p>
-                </details>
-              </div>
-            </section>
-
-            <section class="faq-grupo" id="corrigeya" aria-labelledby="g-corrigeya">
-              <h2 id="g-corrigeya">CorrigeYa</h2>
-              <div class="faq__lista">
-                <details>
-                  <summary>¿Se necesita una máquina lectora u hojas especiales?</summary>
-                  <p>No. Las hojas de respuesta se imprimen en cualquier impresora, en papel normal, y se leen con la cámara del celular o desde un PDF de la fotocopiadora.</p>
-                </details>
-                <details>
-                  <summary>¿CorrigeYa sube las fotos de las pruebas?</summary>
-                  <p>No para corregirlas: la lectura de cada hoja ocurre en el mismo equipo y los resultados quedan guardados ahí. Solo si el profe entra con su cuenta, sus pruebas y hojas se guardan en la nube para seguir en otro equipo. Si el navegador tiene activado «No rastrear», tampoco envía estadísticas de uso.</p>
-                </details>
-              </div>
-            </section>
+            {{preguntas:grupos}}
           </div>
         </div>
       </div>

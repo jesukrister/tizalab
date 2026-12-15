@@ -1,11 +1,14 @@
 # TizaLab · sitio web
 
-Sitio estático de TizaLab. No necesita servidor ni base de datos. El formulario
-de contacto abre el correo de la persona con el mensaje listo (no guarda datos
-en ningún lado).
+Sitio de TizaLab con su panel `/admin`. Las páginas son estáticas (GitHub Pages);
+el formulario, los clics en «Me interesa», las visitas y la edición de contenido
+pasan por un Worker de Cloudflare propio, con su propia base de datos D1.
 
-Es independiente de CorrigeYa: no comparte código, dominio ni configuración con
-el repositorio de la app.
+Es independiente de CorrigeYa: no comparte código, dominio, Worker, base de datos
+ni claves con el repositorio de la app.
+
+Mientras el Worker no esté configurado, el sitio funciona igual que antes: el
+formulario abre el correo de la persona con el mensaje listo y no se cuenta nada.
 
 ## Páginas
 
@@ -14,15 +17,78 @@ el repositorio de la app.
 | `/` | `index.html` | Portada: productos, adelantos de tecnología y preguntas, laboratorio, contacto |
 | `/tecnologia/` | `tecnologia/index.html` | «Bajo el capó» completo y ficha técnica |
 | `/preguntas/` | `preguntas/index.html` | Todas las preguntas frecuentes, por tema |
+| `/admin/` | `admin/` | Panel privado: mensajes, visitas, interés por idea y edición de contenido |
 
-## Cómo editar
+## Panel /admin
+
+- **Resumen:** mensajes nuevos, visitas y clics en «Me interesa» de los últimos 30 días.
+- **Mensajes:** lo que llega del formulario, con estado (nuevo, contactado, demo agendada,
+  cliente, descartado), notas internas, respuesta por correo, borrado y descarga en CSV.
+- **Visitas:** por día, por página y desde qué sitio llegan. Sin cookies, sin guardar IP
+  (solo un código del día que no se puede revertir) y sin contar a quien activó
+  «No rastrear» o Global Privacy Control. Tampoco cuenta robots ni el propio panel.
+- **Interés:** clics en «Me interesa» por idea del Laboratorio (una vez por persona y día).
+- **Contenido:** las 4 cifras, las ideas del Laboratorio y las preguntas frecuentes.
+  Al publicar, el panel guarda `fuente/contenido.json` en GitHub y la Action
+  «Publicar sitio» arma y publica las páginas en uno o dos minutos.
+
+### Instalación (una vez)
+
+**1. Base de datos.** Cloudflare › Storage & Databases › D1 › Create: nombre `tizalab`.
+Las tablas se crean solas la primera vez.
+
+**2. Worker.** Workers & Pages › Create › Worker: nombre `tizalab-api`. Pegar el contenido
+de `servidor/tizalab-api.mjs` en el editor y Deploy.
+
+**3. Enlace y contraseña.** En el Worker, Settings:
+
+- Bindings › Add › D1 database: nombre de variable **`DB`**, base `tizalab`.
+- Variables and Secrets › Add › Secret: **`ADMIN_CLAVE`**, la contraseña del panel
+  (12 caracteres o más). Cambiarla cierra todas las sesiones abiertas.
+- Si el sitio usa otro dominio que `jesukrister.github.io` o `tizalab.cl`: variable
+  `ORIGENES` con los orígenes separados por coma (por ejemplo `https://tizalab.cl,https://www.tizalab.cl`).
+
+**4. Dirección en el sitio.** Copiar la dirección del Worker
+(`https://tizalab-api.<cuenta>.workers.dev`) en `fuente/config.json`:
+
+```json
+{ "api": "https://tizalab-api.<cuenta>.workers.dev" }
+```
+
+**5. Publicación con Actions.** En GitHub: Settings › Pages › Build and deployment ›
+Source: **GitHub Actions**. Desde ahí, cada cambio en `main` pasa por las pruebas, se arma
+y se publica solo (`.github/workflows/publicar.yml`).
+
+**6. Editar contenido desde el panel (opcional).** En GitHub: Settings › Developer settings ›
+Personal access tokens › Fine-grained tokens › Generate new token, solo para el
+repositorio `jesukrister/tizalab`, con permisos **Contents: Read and write** y
+**Actions: Read-only**. Guardarlo en el Worker como secreto **`GITHUB_TOKEN`**.
+Si el repositorio o la rama cambian: variables `GITHUB_REPO` y `GITHUB_RAMA`.
+
+**7. Aviso por correo de cada mensaje (opcional).** Seguir las instrucciones de
+`servidor/aviso-correo.gs` (un Apps Script que escribe a la cuenta de Google dueña) y
+agregar en el Worker la variable `AVISO_URL` y el secreto `AVISO_CLAVE`.
+
+El panel queda en `https://<sitio>/admin/`. No aparece en el menú y está fuera de los buscadores.
+
+### Datos personales
+
+- Se guarda solo lo que la persona escribe en el formulario, hasta que se borra desde el panel.
+- Las visitas se guardan sumadas por día y por página durante 400 días. El código diario
+  de cada visitante se borra al día siguiente.
+- Si alguien pide borrar sus datos, se borra su mensaje desde Mensajes › Borrar.
+
+## Cómo editar a mano
 
 Las páginas se arman desde `fuente/`, para que el menú y el pie sean iguales en todas:
 
+- `fuente/contenido.json`: cifras, ideas del Laboratorio y preguntas (lo mismo que edita el panel).
 - `fuente/partes/cabeza.html`: `<head>`, título, menú.
 - `fuente/partes/pie.html`: pie de página.
-- `fuente/paginas/*.html`: el contenido de cada página.
-- `fuente/armar.py`: la lista de páginas (con su título y descripción) y el armado.
+- `fuente/paginas/*.html`: el resto del contenido de cada página.
+- `fuente/admin.html`: la página del panel.
+- `fuente/config.json`: la dirección del Worker.
+- `fuente/armar.py`: la lista de páginas, las reglas del contenido y el armado.
 
 Después de cambiar algo en `fuente/`, en la carpeta del repositorio:
 
@@ -30,17 +96,21 @@ Después de cambiar algo en `fuente/`, en la carpeta del repositorio:
 python3 fuente/armar.py
 ```
 
-Eso regenera `index.html`, `tecnologia/index.html` y `preguntas/index.html`.
-Para un ícono nuevo, copiar su `.svg` de [Lucide](https://lucide.dev) a `fuente/iconos/`
-y usarlo como `{{i:nombre}}`. Los estilos están en `estilos.css` y el comportamiento
-en `sitio.js` (se editan directo).
+Eso regenera `index.html`, `tecnologia/index.html`, `preguntas/index.html` y `admin/index.html`.
+Si `contenido.json` tiene un error, el armado se detiene y dice cuál.
+Para un ícono nuevo, copiar su `.svg` de [Lucide](https://lucide.dev) a `fuente/iconos/`:
+queda disponible en las páginas como `{{i:nombre}}` y en el panel. Los estilos están en
+`estilos.css` y `admin/admin.css`, y el comportamiento en `sitio.js` y `admin/admin.js`.
 
-## Publicar con GitHub Pages
+## Pruebas
 
-1. Settings › Pages › Build and deployment › Source: **Deploy from a branch**.
-2. Branch: **main**, carpeta **/ (root)** › Save.
-3. Cuando esté el dominio, escribir `tizalab.cl` en «Custom domain» y crear en el
-   DNS los registros que GitHub indica.
+```
+node --test servidor/pruebas.test.mjs
+```
+
+Prueban el Worker con una base D1 simulada (formulario, límites, visitas sin rastreo,
+acceso al panel, contenido en GitHub) y que el panel y `armar.py` aplican las mismas
+reglas al contenido. Necesitan Node 22 o más nuevo. La Action las corre antes de publicar.
 
 ## Antes de publicar
 

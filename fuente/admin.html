@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src {{csp-api}}; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="tizalab-api" content="{{api}}">
+  <meta name="theme-color" content="#ffffff">
+  <title>Panel · TizaLab</title>
+  <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../estilos.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body class="adm">
+  <header class="adm-barra">
+    <div class="adm-contenedor adm-barra__in">
+      <a class="logo" href="../" aria-label="Ir al sitio de TizaLab">{{logo}}<span>TizaLab</span></a>
+      <span class="adm-barra__panel">Panel</span>
+      <button class="btn btn--borde btn--chico adm-salir" id="salir" type="button" hidden>Salir</button>
+    </div>
+  </header>
+
+  <main class="adm-contenedor" id="contenido">
+    <section class="adm-entrar" id="vistaEntrar" hidden>
+      <form class="adm-tarjeta adm-entrar__form" id="formEntrar">
+        <h1>Panel de TizaLab</h1>
+        <p class="adm-suave">Mensajes del sitio, visitas, interés por cada idea y el contenido de las páginas.</p>
+        <label>Contraseña<input type="password" id="clave" autocomplete="current-password" required></label>
+        <label class="adm-check"><input type="checkbox" id="recordar"> Recordar en este equipo por 12 horas</label>
+        <button class="btn btn--negro" type="submit" id="botonEntrar">Entrar</button>
+        <p class="adm-error" id="errorEntrar" role="alert"></p>
+        <details class="adm-servidor" id="cajaServidor">
+          <summary>Dirección del servidor</summary>
+          <label>Dirección del Worker<input id="apiManual" inputmode="url" placeholder="https://tizalab-api.tu-cuenta.workers.dev"></label>
+          <p class="adm-suave">Solo hace falta si el sitio todavía no la tiene configurada.</p>
+        </details>
+      </form>
+    </section>
+
+    <section id="vistaPanel" hidden>
+      <nav class="adm-tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" role="tab" id="tab-resumen" aria-controls="v-resumen" data-vista="resumen">{{i:layout-dashboard}}Resumen</button>
+        <button type="button" role="tab" id="tab-mensajes" aria-controls="v-mensajes" data-vista="mensajes">{{i:mail}}Mensajes<span class="adm-globo" id="globoNuevos" hidden></span></button>
+        <button type="button" role="tab" id="tab-visitas" aria-controls="v-visitas" data-vista="visitas">{{i:chart-column}}Visitas</button>
+        <button type="button" role="tab" id="tab-interes" aria-controls="v-interes" data-vista="interes">{{i:target}}Interés</button>
+        <button type="button" role="tab" id="tab-contenido" aria-controls="v-contenido" data-vista="contenido">{{i:clipboard-list}}Contenido</button>
+      </nav>
+      <div class="adm-vista" role="tabpanel" id="v-resumen" aria-labelledby="tab-resumen" hidden></div>
+      <div class="adm-vista" role="tabpanel" id="v-mensajes" aria-labelledby="tab-mensajes" hidden></div>
+      <div class="adm-vista" role="tabpanel" id="v-visitas" aria-labelledby="tab-visitas" hidden></div>
+      <div class="adm-vista" role="tabpanel" id="v-interes" aria-labelledby="tab-interes" hidden></div>
+      <div class="adm-vista" role="tabpanel" id="v-contenido" aria-labelledby="tab-contenido" hidden></div>
+    </section>
+    <noscript><p class="adm-tarjeta">El panel necesita JavaScript.</p></noscript>
+  </main>
+  <div class="adm-aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+  <script src="admin.js"></script>
+</body>
+</html>
