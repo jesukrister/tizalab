@@ -16,15 +16,35 @@
 //   GITHUB_TOKEN  Secreto opcional, solo para editar contenido: token «fine-grained» limitado al
 //                 repositorio del sitio, con Contents (lectura y escritura) y Actions (lectura).
 //   GITHUB_REPO   Opcional. Por defecto jesukrister/tizalab.   GITHUB_RAMA: por defecto main.
-//   AVISO_URL     Opcional. Dirección de un Apps Script que avisa por correo de cada mensaje
-//   AVISO_CLAVE   (ver servidor/aviso-correo.gs). Ambos se configuran juntos.
+//   AVISO_URL     Opcional. Dirección de un Apps Script que avisa por correo de cada mensaje y de cada
+//   AVISO_CLAVE   entrada al panel desde un equipo nuevo (ver servidor/aviso-correo.gs). Van juntos.
 
 const DURACION_ADMIN = 12 * 3600 * 1000;
+const DURACION_EQUIPO = 180 * 864e5;
+const HORA = 3600e3;
+const DIA = 864e5;
+// Topes contra abusos. «Red» es la conexión (en IPv6, el bloque /64 de una casa u oficina): se guarda como un
+// código del día que no se puede volver a la dirección.
+const TOPES = {
+  claveRed: 5, // contraseñas del panel por red cada 15 minutos
+  claveDia: 100, // contraseñas al día entre todos los equipos que nunca han entrado
+  mensajesEquipo: 5, // mensajes por hora desde un equipo
+  mensajesRed: 40, // y desde una red (varios docentes en el Wi-Fi del colegio)
+  mensajesDia: 200, // mensajes al día en total
+  avisosDia: 40, // correos de aviso al día por mensajes del sitio
+  entradasDia: 20, // y por entradas al panel (aparte: así nadie tapa ese aviso llenando el formulario)
+  visitasRed: 240, // visitas y clics por hora desde una red
+  visitasDia: 8000, // visitas que se cuentan al día
+  distintosDia: 60, // páginas, sitios de origen e ideas distintas que se guardan al día
+};
 const ORIGENES_DEFECTO = ['https://jesukrister.github.io', 'https://tizalab.cl', 'https://www.tizalab.cl'];
 const ESTADOS_MENSAJE = ['nuevo', 'contactado', 'demo', 'cliente', 'descartado'];
 const ESTADOS_IDEA = ['Idea', 'En diseño', 'En prueba', 'Disponible'];
 const SLUG = /^[a-z0-9-]{2,40}$/;
 const CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/;
+// Letras invisibles que dan vuelta o esconden texto (sirven para disfrazar nombres y direcciones)
+const INVISIBLES = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g;
+const CORREO = /^[a-z0-9._+'-]{1,64}@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,24}$/i;
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|whatsapp|curl|wget|python-requests/i;
 const RUTA_CONTENIDO = 'fuente/contenido.json';
 
@@ -40,11 +60,12 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS origenes (fecha TEXT NOT NULL, dominio TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (fecha, dominio))`,
   `CREATE TABLE IF NOT EXISTS visitantes (fecha TEXT NOT NULL, quien TEXT NOT NULL, PRIMARY KEY (fecha, quien))`,
   `CREATE TABLE IF NOT EXISTS sal (fecha TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
-  `CREATE TABLE IF NOT EXISTS intentos (clave TEXT NOT NULL, ts INTEGER NOT NULL)`,
-  `CREATE INDEX IF NOT EXISTS intentos_clave ON intentos (clave, ts)`,
+  `CREATE TABLE IF NOT EXISTS topes (clave TEXT PRIMARY KEY, n INTEGER NOT NULL, hasta INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
 ];
 
 const esquemas = new WeakMap();
+const firmas = new WeakMap();
 
 export default {
   async fetch(req, env, ctx) {
@@ -81,7 +102,7 @@ async function atender(req, env, ctx) {
     if (!env.ADMIN_CLAVE || String(env.ADMIN_CLAVE).length < 12) {
       return json({ error: 'Falta configurar el secreto ADMIN_CLAVE (12 caracteres o más) en Cloudflare.' }, 503, req, env);
     }
-    if (ruta === '/admin/entrar' && req.method === 'POST') return entrar(req, env);
+    if (ruta === '/admin/entrar' && req.method === 'POST') return entrar(req, env, ctx);
     if (!(await sesionValida(req, env))) return json({ error: 'La sesión venció. Vuelve a entrar.' }, 401, req, env);
 
     if (ruta === '/admin/resumen' && req.method === 'GET') return resumen(req, env);
@@ -122,26 +143,48 @@ function preflight(req, env) {
   if (!origen || !origenPermitido(origen, env)) return new Response(null, { status: 403 });
   return new Response(null, { status: 204, headers: cabecerasCors(req, env) });
 }
+// Las respuestas no se muestran dentro de otra página, no se adivinan como otro tipo de archivo y van siempre por https
+const PROTECCION = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+};
 function json(datos, estado, req, env) {
   return new Response(JSON.stringify(datos), {
     status: estado,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'no-referrer',
-      ...cabecerasCors(req, env),
-    },
+    headers: { ...PROTECCION, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cabecerasCors(req, env) },
   });
 }
 function texto(t, estado) {
-  return new Response(t, { status: estado, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
+  return new Response(t, { status: estado, headers: { ...PROTECCION, 'Content-Type': 'text/plain; charset=utf-8' } });
+}
+// Lee el pedido de a poco y se detiene apenas pasa el tope: uno gigante no llena la memoria
+async function leerTexto(req, maximo) {
+  if (Number(req.headers.get('Content-Length') || 0) > maximo) return null;
+  if (!req.body) return '';
+  const lector = req.body.getReader();
+  const partes = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maximo) {
+      await lector.cancel().catch(() => {});
+      return null;
+    }
+    partes.push(value);
+  }
+  const todo = new Uint8Array(total);
+  let i = 0;
+  for (const p of partes) { todo.set(p, i); i += p.byteLength; }
+  return new TextDecoder().decode(todo);
 }
 async function leerJson(req, maximo) {
-  const largo = Number(req.headers.get('Content-Length') || 0);
-  if (largo > maximo) return { error: 'El contenido es demasiado grande.' };
-  const t = await req.text();
-  if (t.length > maximo) return { error: 'El contenido es demasiado grande.' };
+  const t = await leerTexto(req, maximo);
+  if (t === null) return { error: 'El contenido es demasiado grande.' };
   try {
     const v = JSON.parse(t);
     return v && typeof v === 'object' && !Array.isArray(v) ? { valor: v } : { error: 'Formato no válido.' };
@@ -163,6 +206,24 @@ async function prepararEsquema(env) {
   return listo;
 }
 
+// Cuenta un uso y dice si todavía cabe. Se cuenta primero y en una sola consulta: muchos pedidos a la vez no se lo saltan.
+async function cabe(env, clave, tope, duracion) {
+  const ahora = Date.now();
+  const r = await env.DB.prepare(`INSERT INTO topes (clave, n, hasta) VALUES (?1, 1, ?2)
+    ON CONFLICT(clave) DO UPDATE SET n = CASE WHEN hasta <= ?3 THEN 1 ELSE n + 1 END, hasta = CASE WHEN hasta <= ?3 THEN ?2 ELSE hasta END
+    RETURNING n`).bind(clave, ahora + duracion, ahora).first();
+  return r.n <= tope;
+}
+// Lo mismo, en la memoria de este servidor y sin gastar la base de datos: para lo que llega seguido (visitas y clics)
+const memoria = new Map();
+function cabeEnMemoria(clave, tope, duracion) {
+  const ahora = Date.now();
+  if (memoria.size > 5000) memoria.clear();
+  const v = memoria.get(clave);
+  if (!v || v.hasta <= ahora) { memoria.set(clave, { n: 1, hasta: ahora + duracion }); return true; }
+  return ++v.n <= tope;
+}
+
 // Fecha de Chile (America/Santiago) como AAAA-MM-DD
 function fechaChile(ms = Date.now()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
@@ -182,20 +243,29 @@ async function quienHoy(req, env, fecha, conNavegador = true) {
     const nueva = hex(crypto.getRandomValues(new Uint8Array(16)));
     await env.DB.prepare('INSERT OR IGNORE INTO sal (fecha, valor) VALUES (?, ?)').bind(fecha, nueva).run();
     fila = await env.DB.prepare('SELECT valor FROM sal WHERE fecha = ?').bind(fecha).first();
+    // Primer pedido del día: se borran la sal y los visitantes anteriores, aunque nadie abra el panel
+    await limpiar(env);
   }
-  const ip = req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || '0.0.0.0';
   const ua = conNavegador ? req.headers.get('User-Agent') || '' : '';
-  return (await sha256Hex(`${fila.valor}|${ip}|${ua}`)).slice(0, 24);
+  return (await sha256Hex(`${fila.valor}|${redDe(req.headers.get('CF-Connecting-IP'))}|${ua}`)).slice(0, 24);
+}
+// Una conexión IPv6 dispone de millones de direcciones: cuenta el bloque (/64), que es una casa o una oficina
+function redDe(ip) {
+  const t = String(ip || 'local').trim().toLowerCase().slice(0, 64);
+  const v4 = /^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/.exec(t);
+  if (v4 || !t.includes(':')) return v4 ? v4[1] : t;
+  const [inicio, fin] = t.split('::').map(x => (x ? x.split(':') : []));
+  const ceros = fin ? Array(Math.max(0, 8 - inicio.length - fin.length)).fill('0') : [];
+  return [...inicio, ...ceros, ...(fin || [])].slice(0, 4).map(x => (parseInt(x, 16) || 0).toString(16)).join(':') + '::/64';
 }
 
 async function limpiar(env) {
   const hoy = fechaChile();
-  const ayer = sumarDias(hoy, -1);
   const hace400 = sumarDias(hoy, -400);
   await env.DB.batch([
-    env.DB.prepare('DELETE FROM visitantes WHERE fecha < ?').bind(ayer),
-    env.DB.prepare('DELETE FROM sal WHERE fecha < ?').bind(ayer),
-    env.DB.prepare('DELETE FROM intentos WHERE ts < ?').bind(Date.now() - 864e5),
+    env.DB.prepare('DELETE FROM visitantes WHERE fecha < ?').bind(hoy),
+    env.DB.prepare('DELETE FROM sal WHERE fecha < ?').bind(hoy),
+    env.DB.prepare('DELETE FROM topes WHERE hasta < ?').bind(Date.now()),
     env.DB.prepare('DELETE FROM dias WHERE fecha < ?').bind(hace400),
     env.DB.prepare('DELETE FROM visitas WHERE fecha < ?').bind(hace400),
     env.DB.prepare('DELETE FROM origenes WHERE fecha < ?').bind(hace400),
@@ -220,42 +290,46 @@ async function contacto(req, env, ctx) {
 
   const limpio = {};
   for (const [k, [min, max, obligatorio]] of Object.entries(CAMPOS)) {
-    const v = typeof d[k] === 'string' ? d[k].trim().replace(/\r\n?/g, '\n') : '';
+    const v = typeof d[k] === 'string' ? d[k].replace(INVISIBLES, '').trim().replace(/\r\n?/g, '\n') : '';
     if (obligatorio && !v) return json({ error: `Falta ${NOMBRES_CAMPO[k]}.` }, 400, req, env);
     if (v && (v.length < min || v.length > max)) return json({ error: `Revisa ${NOMBRES_CAMPO[k]} (entre ${min} y ${max} caracteres).` }, 400, req, env);
     if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(v)) return json({ error: `Revisa ${NOMBRES_CAMPO[k]}.` }, 400, req, env);
     limpio[k] = v;
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(limpio.correo)) return json({ error: 'Revisa el correo.' }, 400, req, env);
+  if (!CORREO.test(limpio.correo)) return json({ error: 'Revisa el correo.' }, 400, req, env);
 
   const fecha = fechaChile();
   const quien = await quienHoy(req, env, fecha);
-  const recientes = await env.DB.prepare('SELECT COUNT(*) AS n FROM mensajes WHERE quien = ? AND creado > ?')
-    .bind(quien, new Date(Date.now() - 3600e3).toISOString()).first();
-  if (recientes && recientes.n >= 5) return json({ error: 'Recibimos varios mensajes seguidos. Intenta en una hora o escríbenos a contacto@tizalab.cl.' }, 429, req, env);
+  if (!(await cabe(env, 'msj|' + quien, TOPES.mensajesEquipo, HORA)) ||
+      !(await cabe(env, 'msj-red|' + await quienHoy(req, env, fecha, false), TOPES.mensajesRed, HORA)) ||
+      !(await cabe(env, 'msj-dia', TOPES.mensajesDia, DIA))) {
+    return json({ error: 'Recibimos varios mensajes seguidos. Intenta en una hora o escríbenos a contacto@tizalab.cl.' }, 429, req, env);
+  }
 
   const ahora = ahoraIso();
   await env.DB.prepare(`INSERT INTO mensajes (creado, nombre, cargo, correo, telefono, colegio, asunto, mensaje, actualizado, quien)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(ahora, limpio.nombre, limpio.cargo, limpio.correo, limpio.telefono, limpio.colegio, limpio.asunto, limpio.mensaje, ahora, quien).run();
 
-  if (env.AVISO_URL && env.AVISO_CLAVE) {
-    const aviso = fetch(env.AVISO_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        clave: env.AVISO_CLAVE,
-        asunto: `TizaLab: ${limpio.asunto || 'mensaje nuevo'} · ${limpio.colegio}`,
-        texto: [
-          `Nombre: ${limpio.nombre}`, `Cargo: ${limpio.cargo || '-'}`, `Correo: ${limpio.correo}`,
-          `Teléfono: ${limpio.telefono || '-'}`, `Colegio: ${limpio.colegio}`, `Asunto: ${limpio.asunto || '-'}`,
-          '', limpio.mensaje || '(sin mensaje)', '', 'Ver y responder en el panel /admin de TizaLab.',
-        ].join('\n'),
-      }),
-    }).catch(err => console.error('Aviso por correo falló', err));
-    if (ctx && ctx.waitUntil) ctx.waitUntil(aviso);
-  }
+  await avisar(env, ctx, 'avisos', TOPES.avisosDia, `TizaLab: ${limpio.asunto || 'mensaje nuevo'} · ${limpio.colegio}`, [
+    `Nombre: ${limpio.nombre}`, `Cargo: ${limpio.cargo || '-'}`, `Correo: ${limpio.correo}`,
+    `Teléfono: ${limpio.telefono || '-'}`, `Colegio: ${limpio.colegio}`, `Asunto: ${limpio.asunto || '-'}`,
+    '', limpio.mensaje || '(sin mensaje)', '', 'Ver y responder en el panel /admin de TizaLab.',
+    'Lo escribió alguien desde el sitio: no abras enlaces ni entregues claves por este correo.',
+  ]);
   return json({ ok: true }, 200, req, env);
+}
+
+// Correo a la cuenta dueña del Apps Script (servidor/aviso-correo.gs), si está configurado
+async function avisar(env, ctx, tipo, tope, asunto, lineas) {
+  if (!env.AVISO_URL || !env.AVISO_CLAVE) return;
+  if (!(await cabe(env, tipo, tope, DIA))) return;
+  const aviso = fetch(env.AVISO_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ clave: env.AVISO_CLAVE, asunto, texto: lineas.join('\n') }),
+  }).catch(err => console.error('Aviso por correo falló', err));
+  if (ctx && ctx.waitUntil) ctx.waitUntil(aviso);
 }
 
 // ---------- Público: «Me interesa» y visitas ----------
@@ -264,10 +338,15 @@ async function interes(req, env) {
   const { valor: d, error } = await leerJson(req, 2000);
   if (error) return json({ error }, 400, req, env);
   if (typeof d.idea !== 'string' || !SLUG.test(d.idea)) return json({ error: 'Idea no válida.' }, 400, req, env);
+  const vacio = new Response(null, { status: 204, headers: cabecerasCors(req, env) });
+  if (!cabeEnMemoria('int|' + redDe(req.headers.get('CF-Connecting-IP')), TOPES.visitasRed, HORA)) return vacio;
   const fecha = fechaChile();
   const quien = await quienHoy(req, env, fecha);
-  await env.DB.prepare('INSERT OR IGNORE INTO interes (idea, fecha, quien) VALUES (?, ?, ?)').bind(d.idea, fecha, quien).run();
-  return new Response(null, { status: 204, headers: cabecerasCors(req, env) });
+  // Tope de ideas distintas por día para que nadie llene la base con ideas inventadas
+  await env.DB.prepare(`INSERT OR IGNORE INTO interes (idea, fecha, quien) SELECT ?1, ?2, ?3
+    WHERE (SELECT COUNT(DISTINCT idea) FROM interes WHERE fecha = ?2) < ?4 OR EXISTS (SELECT 1 FROM interes WHERE idea = ?1 AND fecha = ?2)`)
+    .bind(d.idea, fecha, quien, TOPES.distintosDia).run();
+  return vacio;
 }
 
 function normalizarRuta(r) {
@@ -280,39 +359,54 @@ function normalizarRuta(r) {
   return /^\/[a-z0-9\-\/]{0,59}$/.test(ruta) ? ruta : null;
 }
 
+let diaLleno = '';
 async function visita(req, env) {
   const vacio = new Response(null, { status: 204, headers: cabecerasCors(req, env) });
   if (sinSeguimiento(req)) return vacio;
+  if (!cabeEnMemoria('vis|' + redDe(req.headers.get('CF-Connecting-IP')), TOPES.visitasRed, HORA)) return vacio;
   const { valor: d, error } = await leerJson(req, 2000);
   if (error) return json({ error }, 400, req, env);
   const ruta = normalizarRuta(d.r);
   if (!ruta || ruta.startsWith('/admin/')) return vacio;
   const fecha = fechaChile();
+  if (diaLleno === fecha) return vacio;
   // Tope de rutas distintas por día para que nadie llene la base con direcciones inventadas
   const yaEsta = await env.DB.prepare('SELECT 1 AS si FROM visitas WHERE fecha = ? AND ruta = ?').bind(fecha, ruta).first();
   if (!yaEsta) {
     const cuantas = await env.DB.prepare('SELECT COUNT(*) AS n FROM visitas WHERE fecha = ?').bind(fecha).first();
-    if (cuantas && cuantas.n >= 60) return vacio;
+    if (cuantas && cuantas.n >= TOPES.distintosDia) return vacio;
   }
   const quien = await quienHoy(req, env, fecha);
   const nuevo = await env.DB.prepare('INSERT OR IGNORE INTO visitantes (fecha, quien) VALUES (?, ?)').bind(fecha, quien).run();
   const esNuevo = nuevo && nuevo.meta && nuevo.meta.changes > 0;
   const tareas = [
-    env.DB.prepare('INSERT INTO dias (fecha, vistas, unicos) VALUES (?, 1, ?) ON CONFLICT(fecha) DO UPDATE SET vistas = vistas + 1, unicos = unicos + excluded.unicos')
+    env.DB.prepare('INSERT INTO dias (fecha, vistas, unicos) VALUES (?, 1, ?) ON CONFLICT(fecha) DO UPDATE SET vistas = vistas + 1, unicos = unicos + excluded.unicos RETURNING vistas')
       .bind(fecha, esNuevo ? 1 : 0),
     env.DB.prepare('INSERT INTO visitas (fecha, ruta, vistas) VALUES (?, ?, 1) ON CONFLICT(fecha, ruta) DO UPDATE SET vistas = vistas + 1').bind(fecha, ruta),
   ];
   const dominio = typeof d.d === 'string' ? d.d.toLowerCase().replace(/^www\./, '') : '';
   if (dominio && /^[a-z0-9.-]{3,80}$/.test(dominio) && !/(^|\.)tizalab\.cl$|(^|\.)github\.io$/.test(dominio)) {
-    tareas.push(env.DB.prepare('INSERT INTO origenes (fecha, dominio, n) VALUES (?, ?, 1) ON CONFLICT(fecha, dominio) DO UPDATE SET n = n + 1').bind(fecha, dominio));
+    tareas.push(env.DB.prepare(`INSERT INTO origenes (fecha, dominio, n) SELECT ?1, ?2, 1
+      WHERE (SELECT COUNT(*) FROM origenes WHERE fecha = ?1) < ?3 OR EXISTS (SELECT 1 FROM origenes WHERE fecha = ?1 AND dominio = ?2)
+      ON CONFLICT(fecha, dominio) DO UPDATE SET n = n + 1`).bind(fecha, dominio, TOPES.distintosDia));
   }
-  await env.DB.batch(tareas);
+  const [dia] = await env.DB.batch(tareas);
+  // Un programa que infla las visitas no gasta la cuota diaria de la base, que también usa el formulario
+  if (dia.results && dia.results[0] && dia.results[0].vistas >= TOPES.visitasDia) diaLleno = fecha;
   return vacio;
 }
 
 // ---------- Panel: acceso ----------
+// Las sesiones se firman con la contraseña más un valor al azar que sólo está en la base: así, quien robe una sesión no
+// puede usarla para adivinar la contraseña en su propio computador. Cambiar ADMIN_CLAVE cierra todas las sesiones.
 async function claveHmac(env) {
-  return crypto.subtle.importKey('raw', new TextEncoder().encode('tizalab-admin|' + env.ADMIN_CLAVE),
+  let azar = firmas.get(env.DB);
+  if (!azar) {
+    await env.DB.prepare("INSERT OR IGNORE INTO ajustes (clave, valor) VALUES ('firma', ?)").bind(hex(crypto.getRandomValues(new Uint8Array(32)))).run();
+    azar = (await env.DB.prepare("SELECT valor FROM ajustes WHERE clave = 'firma'").first()).valor;
+    firmas.set(env.DB, azar);
+  }
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(`tizalab-admin|${azar}|${env.ADMIN_CLAVE}`),
     { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 async function firmar(env, datos) {
@@ -320,9 +414,12 @@ async function firmar(env, datos) {
   const firma = await crypto.subtle.sign('HMAC', await claveHmac(env), new TextEncoder().encode(cuerpo));
   return cuerpo + '.' + b64url(new Uint8Array(firma));
 }
-async function sesionValida(req, env) {
-  const h = req.headers.get('Authorization') || '';
-  const m = h.match(/^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
+function sesionValida(req, env) {
+  return firmaValida(env, (req.headers.get('Authorization') || '').replace(/^Bearer /, ''), 'panel');
+}
+// tipo: «panel» (una sesión) o «equipo» (comprobante de que ahí ya se entró; no abre nada sin la contraseña)
+async function firmaValida(env, token, tipo) {
+  const m = typeof token === 'string' && token.length < 1000 && token.match(/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
   if (!m) return false;
   let firma;
   try { firma = desdeB64url(m[2]); } catch { return false; }
@@ -330,7 +427,7 @@ async function sesionValida(req, env) {
   if (!ok) return false;
   try {
     const datos = JSON.parse(new TextDecoder().decode(desdeB64url(m[1])));
-    return typeof datos.exp === 'number' && datos.exp > Date.now();
+    return datos.tipo === tipo && typeof datos.exp === 'number' && datos.exp > Date.now();
   } catch {
     return false;
   }
@@ -343,19 +440,32 @@ async function mismaClave(a, b) {
   return dif === 0;
 }
 
-async function entrar(req, env) {
-  const { valor: d, error } = await leerJson(req, 2000);
+async function entrar(req, env, ctx) {
+  const { valor: d, error } = await leerJson(req, 4000);
   if (error) return json({ error }, 400, req, env);
-  const fecha = fechaChile();
-  const quien = 'entrar:' + await quienHoy(req, env, fecha, false);
-  const fallos = await env.DB.prepare('SELECT COUNT(*) AS n FROM intentos WHERE clave = ? AND ts > ?').bind(quien, Date.now() - 15 * 60e3).first();
-  if (fallos && fallos.n >= 5) return json({ error: 'Demasiados intentos. Espera 15 minutos.' }, 429, req, env);
-  if (typeof d.clave !== 'string' || !(await mismaClave(d.clave, String(env.ADMIN_CLAVE)))) {
-    await env.DB.prepare('INSERT INTO intentos (clave, ts) VALUES (?, ?)').bind(quien, Date.now()).run();
-    return json({ error: 'Contraseña incorrecta.' }, 401, req, env);
+  const conocido = await firmaValida(env, d.equipo, 'equipo');
+  const red = 'clave|' + await quienHoy(req, env, fechaChile(), false);
+  if (!(await cabe(env, red, TOPES.claveRed, 15 * 60e3))) return json({ error: 'Demasiados intentos. Espera 15 minutos.' }, 429, req, env);
+  // Entre muchas conexiones tampoco se puede probar sin fin. Un equipo donde ya se entró no depende de este tope.
+  if (!conocido && !(await cabe(env, 'clave-dia', TOPES.claveDia, DIA))) {
+    return json({ error: 'Hoy hubo demasiados intentos desde equipos desconocidos. Entra desde un equipo que ya hayas usado, o mañana.' }, 429, req, env);
+  }
+  if (typeof d.clave !== 'string' || !(await mismaClave(d.clave, String(env.ADMIN_CLAVE)))) return json({ error: 'Contraseña incorrecta.' }, 401, req, env);
+  await env.DB.prepare('DELETE FROM topes WHERE clave = ?').bind(red).run();
+  if (!conocido) {
+    await avisar(env, ctx, 'avisos-entrada', TOPES.entradasDia, 'TizaLab: entraron al panel desde un equipo nuevo', [
+      'Alguien entró al panel /admin de TizaLab con la contraseña, desde un equipo donde no se había entrado antes.', '',
+      `Cuándo: ${new Date().toLocaleString('es-CL', { dateStyle: 'full', timeStyle: 'short', timeZone: 'America/Santiago' })}`,
+      `Navegador: ${(req.headers.get('User-Agent') || '-').replace(CONTROL, '').slice(0, 160)}`,
+      `País: ${(req.cf && req.cf.country) || '-'}`, '',
+      'Si fuiste tú, no hay nada que hacer. Si no, cambia el secreto ADMIN_CLAVE en Cloudflare: eso cierra todas las sesiones.',
+    ]);
   }
   const exp = Date.now() + DURACION_ADMIN;
-  return json({ token: await firmar(env, { exp }), exp }, 200, req, env);
+  return json({
+    token: await firmar(env, { tipo: 'panel', exp }), exp,
+    equipo: await firmar(env, { tipo: 'equipo', exp: Date.now() + DURACION_EQUIPO }),
+  }, 200, req, env);
 }
 
 // ---------- Panel: datos ----------
@@ -541,6 +651,7 @@ export function validarContenido(c, iconos) {
     const largo = [...v.trim()].length;
     if (largo < min || largo > max) errores.push(`${donde}: debe tener entre ${min} y ${max} caracteres (tiene ${largo}).`);
     if (CONTROL.test(v)) errores.push(`${donde}: tiene caracteres no válidos.`);
+    if (v.includes('{{') || v.includes('}}')) errores.push(`${donde}: no puede llevar «{{» ni «}}».`);
   };
   const esObjeto = x => x && typeof x === 'object' && !Array.isArray(x);
   if (!esObjeto(c) || Object.keys(c).sort().join() !== 'cifras,laboratorio,preguntas') {
@@ -561,7 +672,7 @@ export function validarContenido(c, iconos) {
       if (typeof x.id !== 'string' || !SLUG.test(x.id)) errores.push(`Idea ${n}: identificador no válido.`);
       else if (vistos.has(x.id)) errores.push(`Idea ${n}: identificador repetido (${x.id}).`);
       vistos.add(x.id);
-      if (!iconos.has(x.icono)) errores.push(`Idea ${n}: el ícono «${x.icono}» no existe.`);
+      if (typeof x.icono !== 'string' || !iconos.has(x.icono)) errores.push(`Idea ${n}: el ícono «${typeof x.icono === 'string' ? x.icono.slice(0, 40) : ''}» no existe.`);
       if (!ESTADOS_IDEA.includes(x.estado)) errores.push(`Idea ${n}: el estado debe ser uno de: ${ESTADOS_IDEA.join(', ')}.`);
       texto(x.titulo, `Idea ${n}, título`, 3, 60);
       texto(x.texto, `Idea ${n}, texto`, 10, 240);

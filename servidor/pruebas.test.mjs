@@ -19,7 +19,7 @@ const ICONOS = execFileSync('ls', [path.join(RAIZ, 'fuente/iconos')]).toString()
 class Sentencia {
   constructor(db, sql, args = []) { this.db = db; this.sql = sql; this.args = args; }
   bind(...args) { return new Sentencia(this.db, this.sql, args); }
-  esConsulta() { return /^\s*(SELECT|WITH)\b/i.test(this.sql); }
+  esConsulta() { return /^\s*(SELECT|WITH)\b|\bRETURNING\b/i.test(this.sql); }
   ejecutar() {
     const st = this.db.prepare(this.sql);
     if (this.esConsulta()) return { results: st.all(...this.args), success: true, meta: {} };
@@ -90,7 +90,7 @@ test('responde en la raíz y crea las tablas solas', async () => {
   const r2 = await pedir('POST', '/api/visita', { cuerpo: { r: '/' } });
   assert.equal(r2.status, 204);
   const tablas = env.DB.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map(x => x.name);
-  for (const t of ['mensajes', 'interes', 'dias', 'visitas', 'origenes', 'visitantes', 'sal', 'intentos']) assert.ok(tablas.includes(t), t);
+  for (const t of ['mensajes', 'interes', 'dias', 'visitas', 'origenes', 'visitantes', 'sal', 'topes', 'ajustes']) assert.ok(tablas.includes(t), t);
 });
 
 test('CORS: solo los sitios permitidos', async () => {
@@ -232,9 +232,9 @@ test('panel: contraseña, token y bloqueo por intentos', async () => {
   assert.equal((await pedir('GET', '/admin/resumen', { token })).status, 401, 'cambiar la contraseña cierra las sesiones');
   env.ADMIN_CLAVE = CLAVE;
   for (let i = 0; i < 4; i++) await pedir('POST', '/admin/entrar', { cuerpo: { clave: 'mala' }, ip: '10.9.9.9' });
-  const bloqueado = await pedir('POST', '/admin/entrar', { cuerpo: { clave: CLAVE }, ip: '10.9.9.9', ua: 'otro navegador' });
-  assert.equal(bloqueado.status, 200, '4 fallos todavía dejan entrar');
-  await pedir('POST', '/admin/entrar', { cuerpo: { clave: 'mala' }, ip: '10.9.9.9' });
+  const quinto = await pedir('POST', '/admin/entrar', { cuerpo: { clave: CLAVE }, ip: '10.9.9.9', ua: 'otro navegador' });
+  assert.equal(quinto.status, 200, '4 fallos todavía dejan entrar (y al acertar la cuenta vuelve a cero)');
+  for (let i = 0; i < 5; i++) await pedir('POST', '/admin/entrar', { cuerpo: { clave: 'mala' }, ip: '10.9.9.9' });
   const sexto = await pedir('POST', '/admin/entrar', { cuerpo: { clave: CLAVE }, ip: '10.9.9.9', ua: 'otro navegador' });
   assert.equal(sexto.status, 429, 'tras 5 fallos se bloquea esa IP aunque cambie el navegador');
 });
@@ -401,6 +401,11 @@ test('las reglas del contenido son las mismas en el servidor y en armar.py', () 
   casos.push(mutar(c => { c.preguntas[1].id = c.preguntas[0].id; }));
   casos.push(mutar(c => { c.preguntas[0].items = []; }));
   casos.push(mutar(c => { c.extra = 1; }));
+  casos.push(mutar(c => { c.preguntas[0].items[0].respuesta = 'Usamos {{preguntas:grupos}} para esto.'; }));
+  casos.push(mutar(c => { c.cifras[0].texto = 'cierra }} aquí'; }));
+  casos.push(mutar(c => { c.laboratorio[0].icono = { toString: 1 }; }));
+  casos.push(mutar(c => { c.laboratorio[0].id = 'idea\n'; }));
+  casos.push(mutar(c => { c.preguntas[0].id = ['x']; }));
   casos.push(mutar(c => { c.laboratorio = Array.from({ length: 10 }, (_, i) => ({ ...c.laboratorio[0], id: 'idea-' + i })); }));
   const iconos = new Set(ICONOS);
   const enJs = casos.map(c => validarContenido(c, iconos));
@@ -414,4 +419,133 @@ print(json.dumps([armar.validar(c, set(armar.iconos_disponibles())) for c in cas
   assert.deepEqual(enJs, enPython);
   assert.deepEqual(enJs[0], [], 'el contenido actual es válido');
   enJs.slice(1).forEach((errores, i) => assert.ok(errores.length > 0, 'el caso ' + (i + 1) + ' debería tener errores'));
+});
+
+// ---------- Ataques ----------
+const entrarCon = (clave, extra = {}) => pedir('POST', '/admin/entrar', { ...extra, cuerpo: { clave, ...extra.cuerpo } });
+const cuantos = (rs, estado) => rs.filter(r => r.status === estado).length;
+const contar = sql => env.DB.db.prepare(sql).get().n;
+
+test('ataque: muchas contraseñas a la vez no se saltan el tope', async () => {
+  const rs = await Promise.all(Array.from({ length: 60 }, (_, i) => entrarCon('mala' + i)));
+  assert.equal(cuantos(rs, 401), 5);
+  assert.equal(cuantos(rs, 429), 55);
+});
+
+test('ataque: cambiar de dirección dentro de la misma conexión IPv6 no da más intentos', async () => {
+  const rs = [];
+  for (let i = 0; i < 20; i++) rs.push(await entrarCon('mala', { ip: `2800:300:1:2:${i + 1}::${i + 1}` }));
+  assert.equal(cuantos(rs, 401), 5);
+  assert.equal((await entrarCon('mala', { ip: '2800:300:1:3::1' })).status, 401, 'otra casa u oficina tiene su propia cuenta');
+});
+
+test('ataque: probando desde muchas conexiones hay un tope al día, y el equipo conocido entra igual', async () => {
+  const { equipo } = await (await entrarCon(CLAVE)).json();
+  const rs = [];
+  for (let i = 0; i < 130; i++) rs.push(await entrarCon('mala', { ip: `45.1.${i}.9` }));
+  assert.ok(cuantos(rs, 401) <= 100, String(cuantos(rs, 401)));
+  assert.equal((await entrarCon(CLAVE, { ip: '45.2.0.1' })).status, 429, 'un equipo desconocido espera, aunque acierte');
+  assert.equal((await entrarCon(CLAVE, { ip: '45.2.0.2', cuerpo: { equipo } })).status, 200);
+  assert.equal((await entrarCon('mala', { ip: '45.2.0.3', cuerpo: { equipo } })).status, 401, 'el comprobante no abre nada sin la contraseña');
+});
+
+test('ataque: el comprobante del equipo no sirve como sesión, ni una sesión como comprobante', async () => {
+  const { token, equipo } = await (await entrarCon(CLAVE)).json();
+  assert.equal((await pedir('GET', '/admin/mensajes', { token })).status, 200);
+  assert.equal((await pedir('GET', '/admin/mensajes', { token: equipo })).status, 401);
+  for (const t of ['', '.', 'a.b', 'e30.e30', token + '.x', token.split('.')[0] + '.' + 'A'.repeat(43), 'x'.repeat(5000)]) {
+    assert.equal((await pedir('GET', '/admin/mensajes', { token: t })).status, 401, t.slice(0, 30));
+  }
+});
+
+test('ataque: con una sesión robada no se puede comprobar una contraseña fuera del servidor', async () => {
+  const token = await entrar();
+  const [cuerpo, firma] = token.split('.');
+  const { createHmac } = await import('node:crypto');
+  assert.notEqual(createHmac('sha256', 'tizalab-admin|' + CLAVE).update(cuerpo).digest('base64url'), firma);
+});
+
+test('avisa por correo la primera vez que se entra desde un equipo, no después', async () => {
+  env.AVISO_URL = 'https://script.google.com/macros/s/prueba/exec';
+  env.AVISO_CLAVE = 'clave-del-aviso';
+  const enviados = [];
+  globalThis.fetch = async (url, op) => { enviados.push(JSON.parse(op.body)); return new Response('{"ok":true}'); };
+  const { equipo } = await (await entrarCon(CLAVE)).json();
+  assert.equal(enviados.length, 1);
+  assert.match(enviados[0].asunto, /equipo nuevo/);
+  assert.doesNotMatch(JSON.stringify(enviados[0]), new RegExp(CLAVE), 'la contraseña no viaja en el aviso');
+  await entrarCon(CLAVE, { cuerpo: { equipo } });
+  await entrarCon('mala');
+  assert.equal(enviados.length, 1);
+});
+
+test('ataque: el formulario tiene topes por equipo, por conexión y por día, también con pedidos simultáneos', async () => {
+  env.AVISO_URL = 'https://script.google.com/macros/s/prueba/exec';
+  env.AVISO_CLAVE = 'clave-del-aviso';
+  let correos = 0;
+  globalThis.fetch = async () => { correos++; return new Response('{"ok":true}'); };
+  const mandar = (ip, ua) => pedir('POST', '/api/contacto', { cuerpo: mensajeValido(), ip, ua });
+  await Promise.all(Array.from({ length: 30 }, () => mandar('45.0.0.1', 'uno')));
+  assert.equal(contar('SELECT COUNT(*) AS n FROM mensajes'), 5);
+  await Promise.all(Array.from({ length: 80 }, (_, i) => mandar('45.0.0.1', 'otro ' + i)));
+  assert.ok(contar('SELECT COUNT(*) AS n FROM mensajes') <= 45);
+  for (let i = 0; i < 300; i++) await mandar(`46.0.${i}.1`, 'x');
+  assert.ok(contar('SELECT COUNT(*) AS n FROM mensajes') <= 200);
+  assert.equal(correos, 40);
+  await entrarCon(CLAVE);
+  assert.equal(correos, 41, 'llenar el formulario no tapa el aviso de una entrada al panel');
+});
+
+test('ataque: el correo del formulario no puede llevar copias escondidas ni letras invisibles', async () => {
+  for (const correo of ['ana@demo.cl?bcc=otro%40malo.test', 'ana@demo.cl&cc=x', 'ana%0Abcc:x@demo.cl', 'a@b', '"ana"@demo.cl', '<ana@demo.cl>', 'ana@demo.cl,otro@malo.test']) {
+    assert.equal((await pedir('POST', '/api/contacto', { cuerpo: mensajeValido({ correo }) })).status, 400, correo);
+  }
+  await pedir('POST', '/api/contacto', { cuerpo: mensajeValido({ nombre: 'Ana \u202Etxt.exe', colegio: 'Demo\u2066 x' }) });
+  assert.equal(env.DB.db.prepare('SELECT nombre FROM mensajes').get().nombre, 'Ana txt.exe');
+});
+
+test('ataque: las visitas inventadas no llenan la base', async () => {
+  for (let i = 0; i < 400; i++) await pedir('POST', '/api/visita', { cuerpo: { r: '/', d: `spam${i}.test` }, ua: 'Mozilla ' + i, ip: '47.0.0.1' });
+  assert.ok(contar('SELECT COUNT(*) AS n FROM origenes') <= 60);
+  assert.ok(contar('SELECT COUNT(*) AS n FROM visitantes') <= 240);
+  for (let i = 0; i < 100; i++) await pedir('POST', '/api/interes', { cuerpo: { idea: 'inventada-' + i }, ip: '47.0.0.2' });
+  assert.equal(contar('SELECT COUNT(DISTINCT idea) AS n FROM interes'), 60);
+  await pedir('POST', '/api/interes', { cuerpo: { idea: 'inventada-3' }, ip: '47.0.0.3' });
+  assert.equal(contar("SELECT COUNT(*) AS n FROM interes WHERE idea = 'inventada-3'"), 2, 'las que ya estaban siguen contando');
+});
+
+test('ataque: un pedido gigante se corta apenas pasa el tope, y las respuestas llevan sus cabeceras', async () => {
+  let leido = 0;
+  const cuerpo = new ReadableStream({ pull(c) { if (leido > 20e6) return c.close(); leido += 65536; c.enqueue(new Uint8Array(65536)); } });
+  const r = await worker.fetch(new Request('https://x.workers.dev/api/contacto', { method: 'POST', body: cuerpo, duplex: 'half' }), env, { waitUntil() {} });
+  assert.equal(r.status, 400);
+  assert.ok(leido < 1e6, `leyó ${leido}`);
+  assert.match(r.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
+  assert.equal(r.headers.get('X-Frame-Options'), 'DENY');
+  assert.match(r.headers.get('Strict-Transport-Security'), /max-age=\d{7,}/);
+});
+
+test('ataque: datos sin sentido nunca dan un error interno', async () => {
+  const token = await entrar();
+  await pedir('POST', '/api/contacto', { cuerpo: mensajeValido() });
+  const raros = [null, 0, 1, '', [], {}, [null], { toString: 1 }, { valueOf: 1, toString: 1 }, true, '__proto__', { length: 5 }, 'x'.repeat(3000)];
+  const campos = [['POST', '/api/contacto', ['nombre', 'correo', 'web', 't', 'mensaje']], ['POST', '/api/visita', ['r', 'd']], ['POST', '/api/interes', ['idea']],
+    ['POST', '/admin/entrar', ['clave', 'equipo']], ['PATCH', '/admin/mensajes/1', ['estado', 'notas']], ['PUT', '/admin/contenido', ['sha', 'contenido']]];
+  let i = 0;
+  for (const raro of raros) for (const [metodo, ruta, claves] of campos) for (const k of claves) {
+    const r = await pedir(metodo, ruta, { token, ip: `48.0.${i >> 8}.${i++ & 255}`, cuerpo: { ...mensajeValido(), [k]: raro } });
+    assert.notEqual(r.status, 500, `${ruta} con ${k} = ${JSON.stringify(raro).slice(0, 40)}`);
+  }
+  for (const crudo of ['', 'null', '[]', '"x"', '{', '{"__proto__":{"a":1}}', '\u0000']) for (const ruta of ['/api/contacto', '/api/visita', '/api/interes', '/admin/entrar']) {
+    assert.notEqual((await pedir('POST', ruta, { ip: `49.0.0.${i++ & 255}`, cuerpo: crudo })).status, 500, ruta + ' ' + crudo);
+  }
+});
+
+test('la sal y los visitantes del día anterior se borran solos, aunque nadie abra el panel', async () => {
+  await pedir('POST', '/api/visita', { cuerpo: { r: '/' } });
+  env.DB.db.exec("UPDATE sal SET fecha = '2020-01-01'; UPDATE visitantes SET fecha = '2020-01-01'");
+  await pedir('POST', '/api/visita', { cuerpo: { r: '/' } });
+  assert.equal(contar("SELECT COUNT(*) AS n FROM sal WHERE fecha = '2020-01-01'"), 0);
+  assert.equal(contar("SELECT COUNT(*) AS n FROM visitantes WHERE fecha = '2020-01-01'"), 0);
+  assert.equal(contar('SELECT COUNT(*) AS n FROM sal'), 1);
 });

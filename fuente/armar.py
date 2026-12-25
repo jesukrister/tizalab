@@ -29,7 +29,7 @@ PAGINAS = [
 
 # ---------- Reglas del contenido (las mismas que valida servidor/tizalab-api.mjs) ----------
 ESTADOS = ('Idea', 'En diseño', 'En prueba', 'Disponible')
-SLUG = re.compile(r'^[a-z0-9-]{2,40}$')
+SLUG = re.compile(r'^[a-z0-9-]{2,40}\Z')
 CONTROL = re.compile(r'[\x00-\x08\x0b-\x1f\x7f]')
 
 
@@ -50,6 +50,8 @@ def validar(c, iconos):
             errores.append(f'{donde}: debe tener entre {minimo} y {maximo} caracteres (tiene {largo}).')
         if CONTROL.search(v):
             errores.append(f'{donde}: tiene caracteres no válidos.')
+        if '{{' in v or '}}' in v:  # son las marcas de estas plantillas: el armado se detendría
+            errores.append(f'{donde}: no puede llevar «{{{{» ni «}}}}».')
 
     if not isinstance(c, dict) or set(c) != {'cifras', 'laboratorio', 'preguntas'}:
         return ['El contenido debe tener exactamente «cifras», «laboratorio» y «preguntas».']
@@ -75,9 +77,10 @@ def validar(c, iconos):
                 errores.append(f'Idea {i}: identificador no válido.')
             elif ident in vistos:
                 errores.append(f'Idea {i}: identificador repetido ({ident}).')
-            vistos.add(ident)
-            if x.get('icono') not in iconos:
-                errores.append(f'Idea {i}: el ícono «{x.get("icono")}» no existe.')
+            vistos.add(str(ident))
+            icono_ = x.get('icono') if isinstance(x.get('icono'), str) else ''
+            if icono_ not in iconos:
+                errores.append(f'Idea {i}: el ícono «{icono_[:40]}» no existe.')
             if x.get('estado') not in ESTADOS:
                 errores.append(f'Idea {i}: el estado debe ser uno de: {", ".join(ESTADOS)}.')
             texto(x.get('titulo'), f'Idea {i}, título', 3, 60)
@@ -95,7 +98,7 @@ def validar(c, iconos):
                 errores.append(f'Tema {g_i}: identificador no válido.')
             elif ident in vistos:
                 errores.append(f'Tema {g_i}: identificador repetido ({ident}).')
-            vistos.add(ident)
+            vistos.add(str(ident))
             texto(g.get('titulo'), f'Tema {g_i}, título', 2, 40)
             items = g.get('items')
             if not isinstance(items, list) or not 1 <= len(items) <= 12:
@@ -206,6 +209,7 @@ def main():
         'form:nota': ('Usamos tus datos solo para responderte. Puedes pedir que los borremos cuando quieras.'
                       if api else 'Se abre tu correo con el mensaje listo. No guardamos tus datos en este sitio.'),
         'api': e(api),
+        'csp-api': api or "'none'",
     }
 
     cabeza = (fuente / 'partes/cabeza.html').read_text(encoding='utf-8')

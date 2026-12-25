@@ -2,6 +2,8 @@
 // Todo lo que llega de visitantes se muestra como texto (textContent), nunca como HTML.
 (function () {
   'use strict';
+  // El panel no se abre dentro de otra página (evita trampas de clics)
+  if (window.top !== window.self) { document.documentElement.textContent = ''; return; }
 
   var ESTADOS = [
     ['nuevo', 'Nuevo'], ['contactado', 'Contactado'], ['demo', 'Demo agendada'],
@@ -12,6 +14,8 @@
   var PAGINAS = { '/': 'Inicio', '/tecnologia/': 'Tecnología', '/preguntas/': 'Preguntas frecuentes' };
   var CLAVE_TOKEN = 'tizalab-admin-token';
   var CLAVE_API = 'tizalab-admin-api';
+  // Comprobante firmado de que en este equipo ya se entró: no abre nada sin la contraseña
+  var CLAVE_EQUIPO = 'tizalab-admin-equipo';
 
   var meta = document.querySelector('meta[name="tizalab-api"]');
   var estado = { token: null, vista: 'resumen', resumen: null, contenido: null, cambios: false, filtro: '' };
@@ -115,12 +119,19 @@
   $('formEntrar').addEventListener('submit', function (e) {
     e.preventDefault();
     var manual = $('apiManual').value.trim();
+    if (manual && !/^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(manual + '/')) {
+      $('errorEntrar').textContent = 'La dirección del servidor debe empezar con https://';
+      return;
+    }
     if (manual) { try { localStorage.setItem(CLAVE_API, manual.replace(/\/+$/, '')); } catch (err) { /* nada */ } }
     var boton = $('botonEntrar');
     boton.disabled = true;
     $('errorEntrar').textContent = '';
-    llamar('POST', '/admin/entrar', { clave: $('clave').value }).then(function (j) {
+    var equipo = '';
+    try { equipo = localStorage.getItem(CLAVE_EQUIPO) || ''; } catch (err) { /* nada */ }
+    llamar('POST', '/admin/entrar', { clave: $('clave').value, equipo: equipo }).then(function (j) {
       guardarToken(j.token, $('recordar').checked);
+      try { if (j.equipo) localStorage.setItem(CLAVE_EQUIPO, j.equipo); } catch (err) { /* nada */ }
       $('clave').value = '';
       abrirPanel();
     }, function (err) {
@@ -283,7 +294,7 @@
         el('time', { datetime: m.creado, texto: fechaHora(m.creado) })),
       m.mensaje ? el('p', { clase: 'adm-mensaje__texto', texto: m.mensaje }) : el('p', { clase: 'adm-suave', texto: 'Sin mensaje escrito.' }),
       el('p', { clase: 'adm-mensaje__contacto' },
-        el('a', { href: 'mailto:' + m.correo + '?subject=' + asunto, texto: m.correo }),
+        el('a', { href: 'mailto:' + encodeURIComponent(m.correo).replace('%40', '@') + '?subject=' + asunto, texto: m.correo }),
         m.telefono ? el('a', { href: 'tel:' + m.telefono.replace(/[^0-9+]/g, ''), texto: m.telefono }) : null),
       el('div', { clase: 'adm-mensaje__notas' }, notas, el('div', { clase: 'adm-acciones' }, guardar, borrar)));
   }
@@ -293,7 +304,7 @@
       ['colegio', 'Colegio'], ['asunto', 'Asunto'], ['mensaje', 'Mensaje'], ['estado', 'Estado'], ['notas', 'Notas']];
     var celda = function (v) {
       var t = String(v === null || v === undefined ? '' : v);
-      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; // evita que una planilla lo lea como fórmula
+      if (/^[\s\u0000-\u001f]*[=+\-@\uff1d\uff0b\uff0d\uff20]|^[\t\r\n]/.test(t)) t = "'" + t; // evita que una planilla lo lea como fórmula
       return '"' + t.replace(/"/g, '""') + '"';
     };
     var filas = [columnas.map(function (c) { return celda(c[1]); }).join(';')].concat(lista.map(function (m) {

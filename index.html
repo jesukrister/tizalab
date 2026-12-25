@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'self' mailto:; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>TizaLab · Tecnología para colegios</title>
   <meta name="description" content="TizaLab desarrolla tecnología para colegios: CorrigeYa, para corregir pruebas con una foto, y TizaLab Colegio, con intranet docente, app para familias y página web. Desde Iquique, para todo Chile.">
   <meta name="theme-color" content="#ffffff">
@@ -331,7 +333,7 @@
               <li><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>Iquique, Región de Tarapacá</li>
             </ul>
           </div>
-          <form class="form" id="formContacto">
+          <form class="form" id="formContacto" action="mailto:contacto@tizalab.cl" method="post" enctype="text/plain">
             <div class="form__fila">
               <label>Nombre<input name="nombre" autocomplete="name" required></label>
               <label>Cargo<input name="cargo" placeholder="Dirección, UTP, docente…"></label>

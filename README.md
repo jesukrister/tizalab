@@ -25,8 +25,9 @@ formulario abre el correo de la persona con el mensaje listo y no se cuenta nada
 - **Mensajes:** lo que llega del formulario, con estado (nuevo, contactado, demo agendada,
   cliente, descartado), notas internas, respuesta por correo, borrado y descarga en CSV.
 - **Visitas:** por día, por página y desde qué sitio llegan. Sin cookies, sin guardar IP
-  (solo un código del día que no se puede revertir) y sin contar a quien activó
-  «No rastrear» o Global Privacy Control. Tampoco cuenta robots ni el propio panel.
+  (solo un código del día que no se puede revertir y que se borra al día siguiente) y sin
+  contar a quien activó «No rastrear» o Global Privacy Control. Tampoco cuenta robots ni el
+  propio panel.
 - **Interés:** clics en «Me interesa» por idea del Laboratorio (una vez por persona y día).
 - **Contenido:** las 4 cifras, las ideas del Laboratorio y las preguntas frecuentes.
   Al publicar, el panel guarda `fuente/contenido.json` en GitHub y la Action
@@ -44,7 +45,8 @@ de `servidor/tizalab-api.mjs` en el editor y Deploy.
 
 - Bindings › Add › D1 database: nombre de variable **`DB`**, base `tizalab`.
 - Variables and Secrets › Add › Secret: **`ADMIN_CLAVE`**, la contraseña del panel
-  (12 caracteres o más). Cambiarla cierra todas las sesiones abiertas.
+  (12 caracteres o más). Que sea larga y que no se use en ninguna otra parte: lo mejor es
+  una inventada por un gestor de contraseñas. Cambiarla cierra todas las sesiones abiertas.
 - Si el sitio usa otro dominio que `jesukrister.github.io` o `tizalab.cl`: variable
   `ORIGENES` con los orígenes separados por coma (por ejemplo `https://tizalab.cl,https://www.tizalab.cl`).
 
@@ -65,8 +67,9 @@ repositorio `jesukrister/tizalab`, con permisos **Contents: Read and write** y
 **Actions: Read-only**. Guardarlo en el Worker como secreto **`GITHUB_TOKEN`**.
 Si el repositorio o la rama cambian: variables `GITHUB_REPO` y `GITHUB_RAMA`.
 
-**7. Aviso por correo de cada mensaje (opcional).** Seguir las instrucciones de
-`servidor/aviso-correo.gs` (un Apps Script que escribe a la cuenta de Google dueña) y
+**7. Aviso por correo (recomendado).** Llega un correo por cada mensaje del sitio y cada vez
+que alguien entra al panel desde un equipo nuevo. Seguir las instrucciones de
+`servidor/aviso-correo.gs` (un Apps Script que escribe solo a la cuenta de Google dueña) y
 agregar en el Worker la variable `AVISO_URL` y el secreto `AVISO_CLAVE`.
 
 El panel queda en `https://<sitio>/admin/`. No aparece en el menú y está fuera de los buscadores.
@@ -77,6 +80,31 @@ El panel queda en `https://<sitio>/admin/`. No aparece en el menú y está fuera
 - Las visitas se guardan sumadas por día y por página durante 400 días. El código diario
   de cada visitante se borra al día siguiente.
 - Si alguien pide borrar sus datos, se borra su mensaje desde Mensajes › Borrar.
+
+### Seguridad
+
+Lo que ya hace solo:
+
+- **Contraseña del panel:** 5 intentos cada 15 minutos por conexión y 100 al día entre todos los
+  equipos desconocidos. Se cuentan antes de revisarlos, así que mandar muchos a la vez no sirve.
+  El equipo donde ya se entró no depende del tope diario: nadie puede dejar afuera a TizaLab.
+- **Sesión:** dura 12 horas, va firmada y no sirve para averiguar la contraseña.
+- **Formulario:** 5 mensajes por hora por equipo, 40 por conexión y 200 al día en total. Los
+  avisos por correo son 40 al día como máximo. No acepta correos con campos escondidos ni letras
+  invisibles.
+- **Visitas y «Me interesa»:** tope por conexión y por día, para que un programa no llene la base.
+- **Páginas:** solo ejecutan los archivos del propio sitio (Content-Security-Policy). El panel no
+  se abre dentro de otra página y muestra todo lo que llega como texto.
+- **Publicación:** las acciones de GitHub van con su versión exacta y cada trabajo tiene solo los
+  permisos que usa.
+
+Lo que depende de TizaLab:
+
+- Verificación en dos pasos en Cloudflare, GitHub y Google. Quien entre a una de esas cuentas no
+  necesita romper nada más.
+- El `GITHUB_TOKEN` del paso 6, solo para este repositorio y con fecha de vencimiento.
+- Si llega un aviso de entrada que no corresponde: cambiar `ADMIN_CLAVE` (cierra todas las
+  sesiones), revisar en GitHub los últimos cambios y, si está configurado, renovar `GITHUB_TOKEN`.
 
 ## Cómo editar a mano
 
@@ -109,8 +137,9 @@ node --test servidor/pruebas.test.mjs
 ```
 
 Prueban el Worker con una base D1 simulada (formulario, límites, visitas sin rastreo,
-acceso al panel, contenido en GitHub) y que el panel y `armar.py` aplican las mismas
-reglas al contenido. Necesitan Node 22 o más nuevo. La Action las corre antes de publicar.
+acceso al panel, contenido en GitHub), lo atacan (contraseñas y mensajes en masa, sesiones
+inventadas, pedidos gigantes, datos sin sentido) y revisan que el panel y `armar.py` apliquen
+las mismas reglas al contenido. Necesitan Node 22 o más nuevo. La Action las corre antes de publicar.
 
 ## Antes de publicar
 
